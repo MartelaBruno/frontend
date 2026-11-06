@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0B2D5C">
+  <meta name="description" content="IndramBoky : prêt et partage de livres universitaires entre étudiants. Publiez, recherchez et empruntez des ouvrages universitaires.">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="/images/favicon.png"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <title>IndramBoky - Prêt et partage de livres universitaires entre étudiants</title>
+  <link href="/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="vt-page">
+
+  <header class="vt-entete">
+    <div class="vt-conteneur vt-entete-ligne">
+      <a href="/" class="vt-marque"><span class="vt-marque-icone"><img src="/images/emblem-192.png" alt=""></span><span class="vt-nom">Indram<b>Boky</b></span></a>
+      <nav class="vt-menu" aria-label="Navigation principale">
+        <a href="#fonctionnement">Comment ça marche</a>
+        <a href="#fonctions">Fonctionnalités</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="vt-actions">
+        <a href="/login.html" class="vt-btn vt-btn-clair js-connexion">Connexion</a>
+        <a href="/register.html" class="vt-btn vt-btn-plein js-inscription">S'inscrire</a>
+      </div>
+      <button type="button" class="vt-burger" id="btnBurger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menuMobile"><i class="bi bi-list"></i></button>
+    </div>
+    <div class="vt-menu-mobile" id="menuMobile" hidden>
+      <div class="vt-conteneur">
+        <a href="#fonctionnement">Comment ça marche</a>
+        <a href="#fonctions">Fonctionnalités</a>
+        <a href="#contact">Contact</a>
+        <div class="vt-menu-mobile-actions">
+          <a href="/login.html" class="vt-btn vt-btn-clair js-connexion">Connexion</a>
+          <a href="/register.html" class="vt-btn vt-btn-plein js-inscription">S'inscrire</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="vt-hero">
+      <span class="vt-blob vt-blob-1" aria-hidden="true"></span><span class="vt-blob vt-blob-2" aria-hidden="true"></span>
+      <div class="vt-conteneur vt-hero-ligne">
+        <div class="vt-hero-texte">
+          <span class="vt-etiquette"><i class="bi bi-mortarboard-fill"></i> Réservé aux étudiants</span>
+          <h1>Prêtez et empruntez des <span class="vt-mot" id="motChange" data-mots="livres|manuels|cours|romans">livres</span> entre étudiants</h1>
+          <p>IndramBoky met en relation les propriétaires de livres et les étudiants qui en ont besoin, avec un suivi simple de chaque prêt, de la demande jusqu'au retour.</p>
+          <div class="vt-hero-boutons">
+            <a href="/register.html" class="vt-btn vt-btn-plein vt-btn-grand" id="boutonPrincipal">Créer mon compte</a>
+            <a href="/login.html" class="vt-btn vt-btn-contour vt-btn-grand">J'ai déjà un compte</a>
+          </div>
+          <ul class="vt-hero-points">
+            <li><i class="bi bi-check-circle-fill"></i> Gratuit</li>
+            <li><i class="bi bi-check-circle-fill"></i> Entre étudiants</li>
+            <li><i class="bi bi-check-circle-fill"></i> Suivi des retours</li>
+          </ul>
+        </div>
+        <div class="vt-hero-cadre" aria-hidden="true">
+          <div class="vt-hero-visuel"><img src="/images/logo-vertical.png" alt="Logo IndramBoky : deux étudiants qui échangent un livre"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="vt-bandeau" aria-label="En bref">
+      <div class="vt-conteneur vt-bandeau-ligne">
+        <div class="vt-revele"><i class="bi bi-gift"></i><strong>Gratuit</strong><span>Aucun frais, pour tous les étudiants</span></div>
+        <div class="vt-revele"><i class="bi bi-lightning-charge"></i><strong>4 étapes</strong><span>De la publication au retour</span></div>
+        <div class="vt-revele"><i class="bi bi-phone"></i><strong>Partout</strong><span>Ordinateur, tablette et mobile</span></div>
+        <div class="vt-revele"><i class="bi bi-people"></i><strong>Entre étudiants</strong><span>Une communauté de confiance</span></div>
+      </div>
+    </section>
+
+    <section class="vt-parcours" aria-label="Le voyage d'un livre">
+      <div class="vt-conteneur">
+        <p class="vt-parcours-titre">Le voyage d'un livre sur IndramBoky</p>
+        <div class="vt-parcours-voie" aria-hidden="true">
+          <span class="vt-parcours-livre"><i class="bi bi-book-half"></i></span>
+          <div class="vt-parcours-arret"><span><i class="bi bi-journal-plus"></i></span><small>Publié</small></div>
+          <div class="vt-parcours-arret"><span><i class="bi bi-send-check"></i></span><small>Demandé</small></div>
+          <div class="vt-parcours-arret"><span><i class="bi bi-person-check"></i></span><small>Emprunté</small></div>
+          <div class="vt-parcours-arret"><span><i class="bi bi-arrow-return-left"></i></span><small>Rendu</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="vt-section" id="fonctionnement">
+      <div class="vt-conteneur">
+        <div class="vt-titre-section">
+          <h2>Comment ça marche ?</h2>
+          <p>Quatre étapes suffisent pour partager un livre.</p>
+        </div>
+        <div class="vt-grille vt-grille-4">
+          <article class="vt-carte">
+            <span class="vt-numero">1</span>
+            <span class="vt-icone"><i class="bi bi-journal-plus"></i></span>
+            <h3>Publiez</h3>
+            <p>Ajoutez un livre que vous possédez avec son titre, son auteur et son état.</p>
+          </article>
+          <article class="vt-carte">
+            <span class="vt-numero">2</span>
+            <span class="vt-icone"><i class="bi bi-search"></i></span>
+            <h3>Recherchez</h3>
+            <p>Trouvez un livre disponible dans le catalogue, par titre, auteur ou catégorie.</p>
+          </article>
+          <article class="vt-carte">
+            <span class="vt-numero">3</span>
+            <span class="vt-icone"><i class="bi bi-send-check"></i></span>
+            <h3>Demandez</h3>
+            <p>Envoyez une demande de prêt. Le propriétaire l'accepte ou la refuse.</p>
+          </article>
+          <article class="vt-carte">
+            <span class="vt-numero">4</span>
+            <span class="vt-icone"><i class="bi bi-arrow-return-left"></i></span>
+            <h3>Rendez</h3>
+            <p>La date de retour prévue est enregistrée, puis la date réelle au retour du livre.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="vt-section vt-suivi">
+      <div class="vt-conteneur vt-suivi-ligne">
+        <div class="vt-suivi-texte vt-revele">
+          <span class="vt-etiquette"><i class="bi bi-clock-history"></i> Suivi des prêts</span>
+          <h2>Chaque prêt est suivi du début à la fin</h2>
+          <p>La date de retour prévue est fixée dès l'acceptation. Quand le livre revient, la date réelle est enregistrée et tout reste dans votre historique.</p>
+          <ul class="vt-liste">
+            <li><i class="bi bi-check-circle-fill"></i> Date prévue et date réelle de retour</li>
+            <li><i class="bi bi-check-circle-fill"></i> Historique de toutes les transactions</li>
+            <li><i class="bi bi-check-circle-fill"></i> Notification à chaque changement d'état</li>
+          </ul>
+        </div>
+        <div class="vt-maquette vt-revele" aria-hidden="true">
+          <div class="vt-maquette-tete"><span class="vt-maquette-livre"><i class="bi bi-book-half"></i></span><div><strong>Un livre prêté</strong><small>Suivi du début à la fin</small></div><span class="vt-pastille-etat">Prêté</span></div>
+          <ol class="vt-etapes">
+            <li class="fait"><span><i class="bi bi-check-lg"></i></span><div><strong>Demande envoyée</strong><small>12 oct.</small></div></li>
+            <li class="fait"><span><i class="bi bi-check-lg"></i></span><div><strong>Demande acceptée</strong><small>12 oct.</small></div></li>
+            <li class="courant"><span><i class="bi bi-hourglass-split"></i></span><div><strong>Le livre est chez l'emprunteur</strong><small>Date de retour prévue : 26 oct.</small></div></li>
+            <li><span><i class="bi bi-arrow-return-left"></i></span><div><strong>Livre rendu</strong><small>Date réelle enregistrée</small></div></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="vt-section vt-section-fond" id="fonctions">
+      <div class="vt-conteneur">
+        <div class="vt-titre-section">
+          <h2>Tout ce qu'il faut, rien de compliqué</h2>
+          <p>Des outils simples pour suivre vos prêts au quotidien.</p>
+        </div>
+        <div class="vt-grille vt-grille-3">
+          <article class="vt-carte vt-carte-ligne">
+            <span class="vt-icone"><i class="bi bi-collection"></i></span>
+            <div><h3>Catalogue partagé</h3><p>Tous les livres publiés par les étudiants, avec leur disponibilité en temps réel.</p></div>
+          </article>
+          <article class="vt-carte vt-carte-ligne">
+            <span class="vt-icone"><i class="bi bi-clock-history"></i></span>
+            <div><h3>Historique des prêts</h3><p>Retrouvez chaque transaction : qui a emprunté quoi, quand, et si le livre est rendu.</p></div>
+          </article>
+          <article class="vt-carte vt-carte-ligne">
+            <span class="vt-icone"><i class="bi bi-chat-dots"></i></span>
+            <div><h3>Messagerie intégrée</h3><p>Échangez directement avec le propriétaire pour convenir de la remise du livre.</p></div>
+          </article>
+          <article class="vt-carte vt-carte-ligne">
+            <span class="vt-icone"><i class="bi bi-bell"></i></span>
+            <div><h3>Notifications</h3><p>Soyez prévenu quand une demande arrive, est acceptée ou qu'un retour approche.</p></div>
+          </article>
+          <article class="vt-carte vt-carte-ligne">
+            <span class="vt-icone"><i class="bi bi-phone"></i></span>
+            <div><h3>Sur téléphone</h3><p>Une interface adaptée à tous les écrans : ordinateur, tablette et mobile.</p></div>
+          </article>
+          <article class="vt-carte vt-carte-ligne">
+            <span class="vt-icone"><i class="bi bi-shield-check"></i></span>
+            <div><h3>Compte sécurisé</h3><p>Connexion protégée par mot de passe, avec récupération par e-mail.</p></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="vt-section">
+      <div class="vt-conteneur vt-faq-conteneur">
+        <div class="vt-titre-section">
+          <h2>Questions fréquentes</h2>
+          <p>Les réponses aux questions les plus courantes.</p>
+        </div>
+        <div class="vt-faq">
+          <details class="vt-revele"><summary>L'inscription est-elle gratuite ?</summary><p>Oui. IndramBoky est gratuit pour tous les étudiants.</p></details>
+          <details class="vt-revele"><summary>Comment mon compte est-il vérifié ?</summary><p>À l'inscription, un code à 6 chiffres est envoyé à votre adresse e-mail. Vous le saisissez pour confirmer votre compte.</p></details>
+          <details class="vt-revele"><summary>Que se passe-t-il quand je demande un livre ?</summary><p>Le propriétaire reçoit une notification. Il accepte ou refuse la demande, puis vous convenez ensemble de la remise via la messagerie.</p></details>
+          <details class="vt-revele"><summary>Et si j'oublie mon mot de passe ?</summary><p>Utilisez « Mot de passe oublié » sur la page de connexion : un lien de réinitialisation vous est envoyé par e-mail.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="vt-section vt-section-appel">
+      <div class="vt-conteneur">
+        <div class="vt-appel">
+          <div>
+            <h2>Prêt à partager vos livres ?</h2>
+            <p>Créez votre compte en quelques minutes et rejoignez les étudiants de votre établissement.</p>
+          </div>
+          <a href="/register.html" class="vt-btn vt-btn-blanc vt-btn-grand">Commencer maintenant</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="vt-pied" id="contact">
+    <div class="vt-conteneur vt-pied-ligne">
+      <div>
+        <a href="/" class="vt-marque vt-marque-pied"><span class="vt-marque-icone"><img src="/images/emblem-192.png" alt=""></span><span class="vt-nom">Indram<b>Boky</b></span></a>
+        <p>Plateforme de prêt de livres entre étudiants.</p>
+      </div>
+      <div class="vt-pied-liens">
+        <a href="/login.html">Connexion</a>
+        <a href="/register.html">Inscription</a>
+        <a href="/forgot-password.html">Mot de passe oublié</a>
+      </div>
+    </div>
+    <div class="vt-conteneur vt-pied-bas">© <span id="annee"></span> IndramBoky. Tous droits réservés.</div>
+  </footer>
+
+  <script>
+    document.getElementById('annee').textContent = new Date().getFullYear();
+    // Si l'étudiant est déjà connecté, on lui propose d'aller directement à son espace.
+    try {
+      if (localStorage.getItem('token')) {
+        const u = JSON.parse(localStorage.getItem('utilisateur') || '{}');
+        const page = u.role === 'admin' ? '/admin.html' : '/dashboard.html';
+        document.querySelectorAll('.js-connexion').forEach((c) => { c.href = page; c.textContent = 'Mon espace'; });
+        document.querySelectorAll('.js-inscription').forEach((i) => { i.href = '/catalogue.html'; i.textContent = 'Catalogue'; });
+        const b = document.getElementById('boutonPrincipal'); b.href = page; b.textContent = 'Accéder à mon espace';
+      }
+    } catch (e) {}
+    // Mot qui change dans le titre
+    (function () {
+      const el = document.getElementById('motChange'); if (!el) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const mots = el.dataset.mots.split('|'); let i = 0;
+      setInterval(() => {
+        el.classList.add('sortie');
+        setTimeout(() => { i = (i + 1) % mots.length; el.textContent = mots[i]; el.classList.remove('sortie'); }, 350);
+      }, 2400);
+    })();
+    // Légère inclinaison de l'image au mouvement de la souris (PC seulement)
+    (function () {
+      const c = document.querySelector('.vt-hero-cadre');
+      if (!c || !window.matchMedia('(hover: hover) and (min-width: 992px)').matches) return;
+      c.addEventListener('mousemove', (e) => {
+        const r = c.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        c.style.transform = 'perspective(900px) rotateY(' + (x * 7) + 'deg) rotateX(' + (-y * 7) + 'deg)';
+      });
+      c.addEventListener('mouseleave', () => { c.style.transform = ''; });
+    })();
+    // Menu mobile
+    (function () {
+      const b = document.getElementById('btnBurger'), m = document.getElementById('menuMobile');
+      const fermer = () => { m.hidden = true; b.setAttribute('aria-expanded', 'false'); b.firstElementChild.className = 'bi bi-list'; };
+      b.addEventListener('click', () => {
+        const ouvrir = m.hidden; m.hidden = !ouvrir;
+        b.setAttribute('aria-expanded', String(ouvrir)); b.firstElementChild.className = ouvrir ? 'bi bi-x-lg' : 'bi bi-list';
+      });
+      m.querySelectorAll('a').forEach((a) => a.addEventListener('click', fermer));
+      window.addEventListener('resize', () => { if (window.innerWidth > 991) fermer(); });
+    })();
+    // Apparition douce des blocs au défilement
+    (function () {
+      const els = document.querySelectorAll('.vt-revele, .vt-carte');
+      if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      document.body.classList.add('vt-anim');
+      const obs = new IntersectionObserver((liste) => {
+        liste.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('vu'); obs.unobserve(e.target); } });
+      }, { threshold: 0.12 });
+      els.forEach((el, i) => { el.style.transitionDelay = ((i % 4) * 70) + 'ms'; obs.observe(el); });
+    })();
+    // Ombre de l'en-tête au défilement
+    (function () {
+      const t = document.querySelector('.vt-entete');
+      const f = () => t.classList.toggle('vt-entete-ombre', window.scrollY > 8);
+      window.addEventListener('scroll', f, { passive: true }); f();
+    })();
+  </script>
+</body>
+</html>

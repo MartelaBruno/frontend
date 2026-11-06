@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0B2D5C">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="/images/favicon.png"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <title>Support - Livres de Partage</title>
+  <link href="/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script>(function(){if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark");})();</script>
+</head>
+<body>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <main class="main-content">
+
+      <div class="support-boite">
+        <div class="support-entete">
+          <span class="avatar-rond conversation-avatar avatar-support"><i class="bi bi-headset"></i></span>
+          <div>
+            <h1 class="h5 mb-0">Support Livres de Partage</h1>
+            <p class="small text-muted mb-0">Un problème, une question ? Écrivez à l'administrateur.</p>
+          </div>
+        </div>
+
+        <div class="messagerie-messages support-messages" id="zoneMessages">
+          <div class="etat-vide-bloc">
+            <span class="spinner-border spinner-border-sm"></span>
+          </div>
+        </div>
+
+        <div class="messagerie-saisie">
+          <form id="formEnvoyer" class="d-flex gap-2 align-items-center">
+            <input type="text" class="form-control" id="champMessage" placeholder="Décrivez votre problème ou votre question" maxlength="1000" autocomplete="off" aria-label="Votre message" disabled>
+            <button class="btn btn-primary" type="submit" id="btnEnvoyer" aria-label="Envoyer" disabled><i class="bi bi-send"></i></button>
+          </form>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/main.js"></script>
+  <script>
+    if (!exigerConnexion()) { /* redirection gérée */ }
+    const u0 = getUtilisateur();
+    if (u0 && u0.role === 'admin') window.location.href = '/messagerie.html';
+    initSidebar('support');
+    const utilisateur = getUtilisateur();
+
+    const zoneMessages = document.getElementById('zoneMessages');
+    const champ = document.getElementById('champMessage');
+    const btn = document.getElementById('btnEnvoyer');
+    let idSupport = null;
+    let dernierJour = null;
+
+    const socket = io({ auth: { token: getToken() } });
+    socket.on('nouveau_message', (message) => {
+      const idAutre = message.id_expediteur === utilisateur.id_utilisateur ? message.id_destinataire : message.id_expediteur;
+      if (idSupport && idAutre === idSupport) {
+        afficherMessage(message);
+        if (message.id_expediteur !== utilisateur.id_utilisateur) apiFetch(`/messages/${idSupport}`).then(() => { if (typeof rafraichirCompteurs === 'function') rafraichirCompteurs(); }).catch(() => {});
+      }
+    });
+    socket.on('erreur_message', (err) => toast(err.message, 'erreur'));
+
+    function libelleJour(d) {
+      const jour = new Date(d); jour.setHours(0, 0, 0, 0);
+      const auj = new Date(); auj.setHours(0, 0, 0, 0);
+      const ecart = Math.round((auj - jour) / 86400000);
+      if (ecart === 0) return "Aujourd'hui";
+      if (ecart === 1) return 'Hier';
+      return jour.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    }
+
+    function afficherMessage(message) {
+      if (zoneMessages.querySelector('.etat-vide-bloc')) zoneMessages.innerHTML = '';
+      const estEnvoye = message.id_expediteur === utilisateur.id_utilisateur;
+      const date = new Date(message.date_envoi);
+      const heure = date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      const cle = date.toDateString();
+      if (cle !== dernierJour) {
+        dernierJour = cle;
+        const sep = document.createElement('div');
+        sep.className = 'separateur-jour';
+        sep.textContent = libelleJour(date);
+        zoneMessages.appendChild(sep);
+      }
+      const bulle = document.createElement('div');
+      bulle.className = 'mb-2 d-flex flex-column ' + (estEnvoye ? 'align-items-end' : 'align-items-start');
+      bulle.innerHTML = `
+        ${estEnvoye ? '' : '<span class="support-auteur">Support Livres de Partage</span>'}
+        <div class="${estEnvoye ? 'chat-bulle-envoyee' : 'chat-bulle-recue'}">${echapper(message.contenu)}</div>
+        <span class="text-muted" style="font-size: 10px;">${heure}</span>`;
+      zoneMessages.appendChild(bulle);
+      zoneMessages.scrollTop = zoneMessages.scrollHeight;
+    }
+
+    async function charger() {
+      try {
+        const support = await apiFetch('/messages/admin');
+        if (!support || !support.id_contact) throw new Error("Le serveur n'est pas à jour : copiez routes/messageRoutes.js et controllers/messageController.js, puis redémarrez le serveur (npm start).");
+        idSupport = support.id_contact;
+        const messages = await apiFetch(`/messages/${idSupport}`);
+        zoneMessages.innerHTML = '';
+        if (messages.length === 0) {
+          zoneMessages.innerHTML = `<div class="etat-vide-bloc"><i class="bi bi-headset"></i>
+            <p class="fw-semibold mb-1">Besoin d'aide ?</p>
+            <p class="small text-muted mb-0">Écrivez votre message ci-dessous : l'administrateur vous répondra ici.</p></div>`;
+        } else {
+          messages.forEach(afficherMessage);
+        }
+        champ.disabled = false; btn.disabled = false;
+        if (typeof rafraichirCompteurs === 'function') rafraichirCompteurs();
+      } catch (err) {
+        zoneMessages.innerHTML = `<div class="etat-vide-bloc"><i class="bi bi-wifi-off"></i><p class="fw-semibold mb-1">Support indisponible</p><p class="small text-muted mb-0">${echapper(err.message)}</p></div>`;
+      }
+    }
+
+    document.getElementById('formEnvoyer').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const texte = champ.value.trim();
+      if (!texte || !idSupport) return;
+      socket.emit('envoyer_message', { destinataire: idSupport, contenu: texte });
+      champ.value = '';
+    });
+
+    charger();
+  </script>
+</body>
+</html>

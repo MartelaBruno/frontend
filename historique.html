@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0B2D5C">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="/images/favicon.png"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <title>Historique des transactions - IndramBoky</title>
+  <link href="/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script>(function(){if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark");})();</script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <div>
+          <h1 class="h4 mb-1">Historique des transactions</h1>
+          <p class="text-muted small mb-0">Toutes vos transactions : les livres que vous avez prêtés et ceux que vous avez empruntés, avec les dates de demande, de prêt et de retour.</p>
+        </div>
+        <button type="button" class="btn btn-outline-primary btn-sm" id="btnExporter"><i class="bi bi-download me-1"></i>Télécharger (Excel)</button>
+      </div>
+
+      <div class="row g-3 mb-3" id="statsHisto"></div>
+
+      <ul class="nav nav-tabs mb-3" id="ongletsHisto">
+        <li class="nav-item"><button type="button" class="nav-link active" data-o="tous">Tous</button></li>
+        <li class="nav-item"><button type="button" class="nav-link" data-o="prets">Prêts</button></li>
+        <li class="nav-item"><button type="button" class="nav-link" data-o="retours">Retours</button></li>
+      </ul>
+      <div class="row g-2 mb-3">
+        <div class="col-md-8"><input type="text" class="form-control" id="champRecherche" placeholder="Rechercher un livre ou une personne"></div>
+        <div class="col-md-4 d-flex gap-2">
+          <select class="form-select" id="filtreStatut" aria-label="Filtrer par statut">
+            <option value="">Tous les statuts</option>
+            <option value="en_attente">En attente</option>
+            <option value="acceptee">En cours</option>
+            <option value="retournee">Retournés</option>
+            <option value="refusee">Refusés</option>
+          </select>
+          <button type="button" class="btn btn-outline-secondary btn-reinit d-none" id="btnReinit"><i class="bi bi-arrow-counterclockwise me-1"></i>Réinitialiser</button>
+        </div>
+      </div>
+
+      <div id="messageInfo" class="alert alert-info d-none"></div>
+      <div class="card border-0 shadow-sm"><div class="table-responsive">
+        <table class="table table-livres table-historique align-middle mb-0">
+          <thead><tr><th>Livre</th><th>Demande</th><th>Prêt effectif</th><th>Retour prévu</th><th>Retour réel</th><th>Statut</th></tr></thead>
+          <tbody id="listeHistorique"></tbody>
+        </table></div>
+        <div class="pagination-barre" id="paginationHisto"></div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="/js/main.js"></script>
+  <script>
+    if (!exigerConnexion()) { /* redirection gérée */ }
+    initSidebar('historique');
+
+    let lignes = [];
+
+    function badgeStatut(statut) {
+      const map = {
+        en_attente: ['bg-warning-subtle', 'text-warning', 'En attente', 'bi-hourglass-split'],
+        acceptee: ['bg-primary-subtle', 'text-primary', 'En cours', 'bi-arrow-left-right'],
+        refusee: ['bg-danger-subtle', 'text-danger', 'Refusée', 'bi-x-circle'],
+        retournee: ['bg-success-subtle', 'text-success', 'Retournée', 'bi-check2-circle']
+      };
+      const [bg, txt, label, icone] = map[statut] || ['bg-secondary-subtle', 'text-secondary', statut, 'bi-question-circle'];
+      return `<span class="badge ${bg} ${txt}"><i class="bi ${icone}"></i> ${echapper(label)}</span>`;
+    }
+
+    function pastilleRole(role) {
+      return role === 'proprietaire'
+        ? '<span class="pastille-role proprietaire"><i class="bi bi-journal-bookmark"></i> Propriétaire</span>'
+        : '<span class="pastille-role emprunteur"><i class="bi bi-box-arrow-in-down"></i> Emprunteur</span>';
+    }
+
+    const PAR_PAGE = 8;
+    let onglet = 'tous', page = 1;
+
+    const jourSeul = (d) => d ? new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+    const debutJour = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+    const joursDeRetard = (l) => {
+      if (!l.date_prevue_retour) return 0;
+      const fin = l.statut === 'retournee' && l.date_reelle_retour ? debutJour(l.date_reelle_retour) : (l.statut === 'acceptee' ? debutJour(new Date()) : null);
+      if (!fin) return 0;
+      return Math.max(0, Math.round((fin - debutJour(l.date_prevue_retour)) / 86400000));
+    };
+
+    function statutDetaille(l) {
+      const r = joursDeRetard(l);
+      let extra = '';
+      if (l.statut === 'acceptee' && r > 0) extra = `<div class="small text-danger fw-semibold mt-1"><i class="bi bi-exclamation-triangle-fill"></i> En retard de ${r} jour${r > 1 ? 's' : ''}</div>`;
+      if (l.statut === 'retournee' && r > 0) extra = `<div class="small text-warning mt-1">Rendu avec ${r} jour${r > 1 ? 's' : ''} de retard</div>`;
+      if (l.statut === 'retournee' && r === 0 && l.date_prevue_retour) extra = '<div class="small text-success mt-1">Rendu à temps</div>';
+      return badgeStatut(l.statut) + extra;
+    }
+
+    function ligne(l) {
+      const autre = l.role === 'proprietaire' ? `Emprunté par ${echapper(l.personne)}` : `Livre de ${echapper(l.personne)}`;
+      const vide = '<span class="text-muted">—</span>';
+      const retourReel = l.date_reelle_retour ? dateHeure(l.date_reelle_retour) : vide;
+      const prevu = l.date_prevue_retour ? jourSeul(l.date_prevue_retour) : vide;
+      return `<tr>
+        <td data-label="Livre"><div class="cellule-livre">${miniCouv(l.image, l.titre)}<span><span class="fw-semibold d-block">${echapper(l.titre)}</span>
+          <span class="small text-muted d-block">${autre}</span>${pastilleRole(l.role)}</span></div></td>
+        <td data-label="Demande" class="small">${dateHeure(l.date_demande)}</td>
+        <td data-label="Prêt effectif" class="small">${l.date_emprunt_reel ? dateHeure(l.date_emprunt_reel) : vide}</td>
+        <td data-label="Retour prévu" class="small">${prevu}</td>
+        <td data-label="Retour réel" class="small">${retourReel}</td>
+        <td data-label="Statut">${statutDetaille(l)}</td></tr>`;
+    }
+
+    function afficherStats() {
+      const nb = (f) => lignes.filter(f).length;
+      const carte = (cls, icone, val, label) => `<div class="col-6 col-md-3"><div class="stat-card ${cls}"><span class="stat-icone"><i class="bi ${icone}"></i></span><div><p class="stat-valeur mb-0">${val}</p><p class="stat-label mb-0">${label}</p></div></div></div>`;
+      document.getElementById('statsHisto').innerHTML =
+        carte('', 'bi-clock-history', lignes.length, 'Transactions') +
+        carte('stat-ambre', 'bi-arrow-left-right', nb(l => l.statut === 'acceptee'), 'Prêts en cours') +
+        carte('stat-vert', 'bi-check2-circle', nb(l => l.statut === 'retournee'), 'Livres rendus') +
+        carte('stat-violet', 'bi-exclamation-triangle', nb(l => joursDeRetard(l) > 0), 'Avec retard');
+    }
+
+    function exporter() {
+      const cellule = (v) => { let t = v == null ? '' : String(v); if (/^[=+\-@]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; };
+      const d = (x) => x ? new Date(x).toLocaleString('fr-FR') : '';
+      const libelle = { en_attente: 'En attente', acceptee: 'En cours', refusee: 'Refusée', retournee: 'Retournée' };
+      const entetes = ['Livre', 'Rôle', 'Autre personne', 'Date de demande', 'Prêt effectif', 'Retour prévu', 'Retour réel', 'Statut', 'Jours de retard'];
+      const corps = lignes.map(l => [l.titre, l.role === 'proprietaire' ? 'Propriétaire' : 'Emprunteur', l.personne, d(l.date_demande), d(l.date_emprunt_reel), l.date_prevue_retour ? jourSeul(l.date_prevue_retour) : '', d(l.date_reelle_retour), libelle[l.statut] || l.statut, joursDeRetard(l)]);
+      const csv = '\uFEFF' + [entetes, ...corps].map(r => r.map(cellule).join(';')).join('\r\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      a.download = 'mon-historique.csv'; document.body.appendChild(a); a.click(); a.remove();
+    }
+    document.getElementById('btnExporter').addEventListener('click', exporter);
+
+    function afficher() {
+      const terme = document.getElementById('champRecherche').value.toLowerCase().trim();
+      const statut = document.getElementById('filtreStatut').value;
+      const liste = lignes.filter(l =>
+        (onglet === 'tous' || (onglet === 'prets' && l.role === 'proprietaire') || (onglet === 'retours' && l.statut === 'retournee')) &&
+        (!statut || l.statut === statut) && (!terme || `${l.titre} ${l.personne}`.toLowerCase().includes(terme)));
+      const pages = Math.max(1, Math.ceil(liste.length / PAR_PAGE));
+      if (page > pages) page = pages;
+      const debut = (page - 1) * PAR_PAGE;
+      const info = document.getElementById('messageInfo');
+      document.getElementById('listeHistorique').innerHTML = liste.slice(debut, debut + PAR_PAGE).map(ligne).join('');
+      info.classList.toggle('d-none', liste.length > 0);
+      info.textContent = lignes.length ? 'Aucun résultat pour ces filtres.' : "Aucun prêt ni emprunt pour le moment. Parcourez le catalogue pour commencer !";
+      let pag = '';
+      if (pages > 1) {
+        pag = `<button class="page-btn" data-p="${page - 1}" ${page === 1 ? 'disabled' : ''}>‹</button>`;
+        for (let p = 1; p <= pages; p++) pag += `<button class="page-btn ${p === page ? 'actif' : ''}" data-p="${p}">${p}</button>`;
+        pag += `<button class="page-btn" data-p="${page + 1}" ${page === pages ? 'disabled' : ''}>›</button>`;
+      }
+      const z = document.getElementById('paginationHisto');
+      z.innerHTML = pag;
+      z.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => { page = parseInt(b.dataset.p, 10); afficher(); }));
+    }
+
+    document.getElementById('ongletsHisto').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-o]');
+      if (!b) return;
+      onglet = b.dataset.o; page = 1;
+      document.querySelectorAll('#ongletsHisto .nav-link').forEach(x => x.classList.toggle('active', x === b));
+      afficher();
+    });
+
+    async function charger() {
+      try {
+        const [recues, envoyees] = await Promise.all([apiFetch('/demandes/recues'), apiFetch('/demandes/envoyees')]);
+        lignes = [
+          ...recues.map(d => ({ ...d, role: 'proprietaire', personne: `${d.nom} ${d.prenom}` })),
+          ...envoyees.map(d => ({ ...d, role: 'emprunteur', personne: `${d.nom_proprietaire || ''} ${d.prenom_proprietaire || ''}`.trim() }))
+        ].sort((a, b) => new Date(b.date_demande) - new Date(a.date_demande));
+        afficherStats();
+        afficher();
+      } catch (err) {
+        document.getElementById('messageInfo').textContent = err.message;
+        document.getElementById('messageInfo').classList.remove('d-none');
+      }
+    }
+
+    ['champRecherche'].forEach(id => document.getElementById(id).addEventListener('input', afficher));
+    document.getElementById('filtreStatut').addEventListener('change', () => { page = 1; afficher(); });
+    // Réinitialiser : visible seulement quand un filtre est actif
+    function majBoutonReinit() {
+      const actif = document.getElementById('champRecherche').value.trim() || document.getElementById('filtreStatut').value || onglet !== 'tous';
+      document.getElementById('btnReinit').classList.toggle('d-none', !actif);
+    }
+    document.getElementById('champRecherche').addEventListener('input', majBoutonReinit);
+    document.getElementById('filtreStatut').addEventListener('change', majBoutonReinit);
+    document.getElementById('ongletsHisto').addEventListener('click', majBoutonReinit);
+    document.getElementById('btnReinit').addEventListener('click', () => {
+      document.getElementById('champRecherche').value = '';
+      document.getElementById('filtreStatut').value = '';
+      onglet = 'tous'; page = 1;
+      document.querySelectorAll('#ongletsHisto .nav-link').forEach(x => x.classList.toggle('active', x.dataset.o === 'tous'));
+      majBoutonReinit();
+      afficher();
+    });
+    charger();
+  </script>
+</body>
+</html>

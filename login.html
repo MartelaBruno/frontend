@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0B2D5C">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="/images/favicon.png"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <title>Connexion - IndramBoky</title>
+  <link href="/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script>(function(){if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark");})();</script>
+</head>
+<body class="lg-page">
+
+  <main class="lg-carte">
+    <aside class="lg-visuel">
+      <div class="lg-visuel-contenu">
+        <div class="lg-logo"><span class="lg-logo-icone"><img src="/images/emblem-192.png" alt=""></span><span class="lg-logo-nom">IndramBoky</span></div>
+        <h2 class="lg-accroche">Ravi de vous revoir</h2>
+        <p class="lg-texte">Connectez-vous pour retrouver vos livres, vos demandes de prêt et vos échanges avec les autres étudiants.</p>
+        <ul class="lg-points">
+          <li><i class="bi bi-book-fill"></i> Accès facile aux livres</li>
+          <li><i class="bi bi-people-fill"></i> Échange entre étudiants</li>
+          <li><i class="bi bi-arrow-repeat"></i> Suivi simple des prêts</li>
+        </ul>
+      </div>
+    </aside>
+
+    <section class="lg-formulaire">
+      <h1 class="lg-titre"><span class="lg-barre"></span>Se connecter</h1>
+      <p class="lg-sous-titre">Accédez à votre compte IndramBoky (étudiant, scolarité ou administration)</p>
+
+      <div id="messageErreur" class="alert alert-danger d-none lg-alerte" role="alert"><i class="bi bi-exclamation-circle-fill"></i> <span></span></div>
+
+      <form id="formConnexion" novalidate>
+        <label class="lg-label" for="email">Adresse e-mail</label>
+        <div class="lg-champ">
+          <i class="bi bi-envelope-fill lg-ic"></i>
+          <input type="email" id="email" placeholder="exemple@email.com" autocomplete="username" autofocus required>
+        </div>
+
+        <div class="lg-ligne-mdp">
+          <label class="lg-label" for="mot_de_passe">Mot de passe</label>
+          <a href="/forgot-password.html" class="lg-lien-fort">Mot de passe oublié ?</a>
+        </div>
+        <div class="lg-champ">
+          <i class="bi bi-lock-fill lg-ic"></i>
+          <input type="password" id="mot_de_passe" placeholder="Mot de passe" autocomplete="current-password" required>
+          <button class="lg-oeil" type="button" id="btnAfficherMdp" aria-label="Afficher le mot de passe"><i class="bi bi-eye-fill"></i></button>
+        </div>
+
+        <div class="lg-action"><button type="submit" class="lg-bouton" id="btnConnexion">Se connecter</button></div>
+      </form>
+
+      <p class="lg-bas">Pas encore de compte ? <a href="/register.html" class="lg-lien-fort">S'inscrire</a></p>
+    </section>
+  </main>
+
+  <script src="/js/main.js"></script>
+  <script>
+    document.getElementById('btnAfficherMdp').addEventListener('click', function () {
+      const champ = document.getElementById('mot_de_passe');
+      const icone = this.querySelector('i');
+      const visible = champ.type === 'text';
+      champ.type = visible ? 'password' : 'text';
+      icone.classList.toggle('bi-eye-fill', visible);
+      icone.classList.toggle('bi-eye-slash-fill', !visible);
+    });
+
+    const formConnexion = document.getElementById('formConnexion');
+    const messageErreur = document.getElementById('messageErreur');
+    // Message laissé par une session interrompue (ex. compte suspendu pendant la navigation)
+    try {
+      const attente = sessionStorage.getItem('messageConnexion');
+      if (attente) {
+        sessionStorage.removeItem('messageConnexion');
+        document.addEventListener('DOMContentLoaded', () => { if (typeof montrerErreur === 'function') montrerErreur(attente); });
+      }
+    } catch (e) { /* stockage indisponible */ }
+    const btnConnexion = document.getElementById('btnConnexion');
+
+    function montrerErreur(texte) {
+      messageErreur.querySelector('span').textContent = texte;
+      messageErreur.classList.remove('d-none');
+    }
+
+    formConnexion.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      messageErreur.classList.add('d-none');
+      const email = document.getElementById('email').value.trim();
+      const mot_de_passe = document.getElementById('mot_de_passe').value;
+      if (!email || !mot_de_passe) { montrerErreur('Veuillez saisir votre e-mail et votre mot de passe.'); return; }
+
+      btnConnexion.disabled = true;
+      btnConnexion.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Connexion en cours…';
+      try {
+        const data = await apiFetch('/auth/connexion', {
+          method: 'POST',
+          body: JSON.stringify({ email, mot_de_passe })
+        });
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('utilisateur', JSON.stringify(data.utilisateur));
+        // Alerte courte, puis une ligne bleue qui glisse, puis ouverture de l'interface
+        const destination = { admin: '/admin.html', scolarite: '/scolarite.html' }[data.utilisateur.role] || '/dashboard.html';
+        await alerteSweet({
+          icon: 'success',
+          title: 'Connexion réussie',
+          text: 'Bienvenue ' + (data.utilisateur.prenom || '') + ' !',
+          timer: 900,
+          timerProgressBar: true,
+          showConfirmButton: false,
+          allowOutsideClick: false
+        });
+        montrerChargeur('Ouverture de votre espace…');
+        setTimeout(() => { window.location.href = destination; }, 500);
+      } catch (err) {
+        montrerErreur(err.message);
+        btnConnexion.disabled = false;
+        btnConnexion.textContent = 'Se connecter';
+      }
+    });
+  </script>
+</body>
+</html>

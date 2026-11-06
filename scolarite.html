@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0B2D5C">
+  <link rel="icon" type="image/png" href="/images/favicon.png">
+  <title>Espace scolarité - IndramBoky</title>
+  <link href="/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script>(function(){if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark");})();</script>
+  <style>
+    /* ---------- Barre du haut ---------- */
+    .sc-barre { display: flex; align-items: center; gap: .75rem; padding: .7rem 1.25rem; background: #0B2D5C; color: #fff; }
+    .sc-barre img { width: 36px; height: 36px; border-radius: 10px; background: #fff; }
+    .sc-marque { line-height: 1.15; flex: 1; min-width: 0; }
+    .sc-marque strong { display: block; font-size: 1rem; }
+    .sc-marque small { color: #A9C4EE; }
+    /* Interface plus compacte (écrans portables à mise à l'échelle 125-150 %) */
+    html { font-size: 13px; }
+    .sc-rond { width: 36px; height: 36px; }
+    .sc-actions { display: flex; align-items: center; gap: .5rem; }
+    #btnBasculerTheme.sc-rond { display: grid; }
+    .sc-rond { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.1); color: #fff; display: grid; place-items: center; font-size: 1.05rem; transition: background .15s; }
+    .sc-rond:hover, .sc-rond:focus-visible { background: rgba(255,255,255,.22); color: #fff; }
+    .sc-compte { display: flex; align-items: center; gap: .55rem; padding: .25rem .65rem .25rem .3rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.1); color: #fff; }
+    .sc-compte:hover, .sc-compte:focus-visible, .sc-compte.show { background: rgba(255,255,255,.22); color: #fff; }
+    .sc-compte::after { display: none; }
+    .sc-moi { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .78rem; background: #fff; color: #0B2D5C; flex: 0 0 auto; }
+    .sc-compte .sc-pn { font-size: .9rem; font-weight: 600; max-width: 12ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sc-menu { min-width: 250px; padding: .4rem; border-radius: 14px; border: 1px solid var(--couleur-bordure); background: var(--couleur-surface); box-shadow: 0 12px 32px rgba(11,45,92,.25); margin-top: .5rem !important; }
+    .sc-menu-tete { padding: .5rem .65rem .6rem; border-bottom: 1px solid var(--couleur-bordure); margin-bottom: .3rem; line-height: 1.25; }
+    .sc-menu-tete strong { display: block; color: var(--couleur-texte); font-size: .92rem; overflow-wrap: anywhere; }
+    .sc-menu-tete small { color: var(--couleur-texte-doux); }
+    .sc-menu .dropdown-item { display: flex; align-items: center; gap: .65rem; border-radius: 9px; padding: .55rem .65rem; color: var(--couleur-texte); font-size: .9rem; }
+    .sc-menu .dropdown-item i { font-size: 1.05rem; color: var(--couleur-texte-doux); width: 1.2rem; text-align: center; }
+    .sc-menu .dropdown-item:hover, .sc-menu .dropdown-item:focus { background: var(--accent-clair); color: var(--accent); }
+    .sc-menu .dropdown-item:hover i { color: var(--accent); }
+    .sc-menu .dropdown-item.danger, .sc-menu .dropdown-item.danger i { color: #D6393F; }
+    .sc-menu .dropdown-item.danger:hover { background: rgba(229,72,77,.12); color: #D6393F; }
+
+    /* ---------- Bandeau d'accueil ---------- */
+    .sc-hero { position: relative; overflow: hidden; background: linear-gradient(135deg, #0B2D5C 0%, #134A9C 100%); color: #fff; padding: 1.6rem 1.25rem 4.2rem; }
+    .sc-deco { position: absolute; right: 1.5rem; bottom: -2.4rem; font-size: 11rem; line-height: 1; color: rgba(255,255,255,.08); pointer-events: none; }
+    .sc-hero-int { max-width: 980px; margin: 0 auto; position: relative; z-index: 1; }
+    .sc-hero h1 { font-size: 1.6rem; font-weight: 800; letter-spacing: -.02em; margin: 0 0 .35rem; color: #fff; }
+    .sc-hero p { margin: 0; max-width: 56ch; color: #D3E2F8; font-size: .95rem; }
+
+    /* ---------- Page ---------- */
+    .sc-page { max-width: 980px; margin: -2.6rem auto 0; padding: 0 1rem 3rem; position: relative; z-index: 2; }
+    .sc-chiffres { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin-bottom: 1rem; }
+    .sc-chiffre { background: var(--couleur-surface); border: 1px solid var(--couleur-bordure); border-radius: 14px; padding: .8rem 1rem; box-shadow: 0 6px 18px rgba(11,45,92,.10); }
+    .sc-chiffre b { display: block; font-size: 1.5rem; line-height: 1.1; color: var(--couleur-texte); font-variant-numeric: tabular-nums; }
+    .sc-chiffre span { font-size: .8rem; color: var(--couleur-texte-doux); }
+    .sc-grille { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
+    @media (min-width: 992px) { .sc-grille { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); } }
+    .sc-carte { background: var(--couleur-surface); border: 1px solid var(--couleur-bordure); border-radius: 16px; padding: 1.15rem 1.25rem; }
+    .sc-carte > h2 { font-size: 1.05rem; font-weight: 700; margin: 0 0 .2rem; }
+    .sc-carte > .sc-aide { color: var(--couleur-texte-doux); font-size: .85rem; margin: 0 0 1rem; }
+
+    /* ---------- Les trois étapes ---------- */
+    .sc-etape { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: .75rem; padding: .9rem 0; border-top: 1px solid var(--couleur-bordure); }
+    .sc-etape.premiere { border-top: 0; padding-top: .2rem; }
+    .sc-num { width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .9rem; background: var(--accent-clair); color: var(--accent); transition: background .2s, color .2s; }
+    .sc-etape.fait .sc-num { background: #1F9D61; color: #fff; }
+    .sc-etape h3 { font-size: .95rem; font-weight: 700; margin: .25rem 0 .6rem; }
+
+    /* ---------- Dépôt du fichier ---------- */
+    .sc-depot { display: flex; align-items: center; gap: .9rem; padding: 1rem; border: 2px dashed var(--couleur-bordure); border-radius: 14px; cursor: pointer; background: var(--couleur-fond); transition: border-color .15s, background .15s; margin: 0; }
+    .sc-depot:hover, .sc-depot.survol, .sc-depot:focus-within { border-color: var(--accent); background: var(--accent-clair); }
+    .sc-depot i { font-size: 1.9rem; color: var(--accent); flex: 0 0 auto; }
+    .sc-depot strong { display: block; font-size: .92rem; color: var(--couleur-texte); overflow-wrap: anywhere; }
+    .sc-depot small { color: var(--couleur-texte-doux); }
+    .sc-coller summary { cursor: pointer; font-size: .85rem; color: var(--accent); margin: .7rem 0 .4rem; }
+    .sc-coller textarea { font-size: .88rem; }
+
+    /* ---------- Aperçu de la liste ---------- */
+    .sc-resume { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .6rem; }
+    .sc-pastille { font-size: .8rem; font-weight: 600; padding: .25rem .65rem; border-radius: 999px; background: var(--accent-clair); color: var(--accent); }
+    .sc-pastille.ok { background: #E3F6EC; color: #167A49; }
+    .sc-pastille.alerte { background: #FFF2D9; color: #8A5A00; }
+    [data-theme="dark"] .sc-pastille.ok { background: rgba(31,157,97,.2); color: #6FD3A2; }
+    [data-theme="dark"] .sc-pastille.alerte { background: rgba(230,160,40,.2); color: #F0C26B; }
+    .sc-apercu { width: 100%; font-size: .85rem; border: 1px solid var(--couleur-bordure); border-radius: 10px; overflow: hidden; border-collapse: separate; border-spacing: 0; }
+    .sc-apercu th { background: var(--couleur-fond); font-weight: 600; color: var(--couleur-texte-doux); text-align: left; padding: .4rem .65rem; }
+    .sc-apercu td { padding: .4rem .65rem; border-top: 1px solid var(--couleur-bordure); }
+    .sc-manque { color: #8A5A00; font-style: italic; }
+    .sc-vide-apercu { color: var(--couleur-texte-doux); font-size: .88rem; margin: 0; }
+    .sc-action { display: flex; justify-content: flex-end; margin-top: .9rem; }
+
+    /* ---------- Mes listes ---------- */
+    .sc-groupes { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 .75rem; }
+    .sc-groupes:empty { display: none; }
+    .sc-groupe { border: 1px solid var(--couleur-bordure); background: var(--couleur-surface); color: var(--couleur-texte); border-radius: 999px; padding: .25rem .75rem; font-size: .82rem; }
+    .sc-groupe b { color: var(--couleur-texte-doux); font-weight: 600; margin-left: .25rem; }
+    .sc-groupe.actif { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .sc-groupe.actif b { color: #D3E2F8; }
+    .sc-ligne { display: flex; align-items: center; gap: .75rem; padding: .6rem 0; border-top: 1px solid var(--couleur-bordure); }
+    .sc-avatar { width: 38px; height: 38px; border-radius: 50%; flex: 0 0 auto; display: grid; place-items: center; font-weight: 700; font-size: .8rem; background: var(--accent-clair); color: var(--accent); }
+    .sc-ligne .sc-id { flex: 1; min-width: 0; line-height: 1.25; }
+    .sc-ligne .sc-id strong { display: block; font-size: .92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sc-ligne .sc-id small { color: var(--couleur-texte-doux); }
+    .sc-liste-vide { text-align: center; padding: 1.6rem .5rem; color: var(--couleur-texte-doux); }
+    .sc-liste-vide i { font-size: 2rem; color: var(--accent); display: block; margin-bottom: .4rem; }
+    @media (max-width: 575.98px) {
+      .sc-hero h1 { font-size: 1.35rem; }
+      .sc-chiffre b { font-size: 1.2rem; }
+      .sc-chiffre { padding: .65rem .7rem; }
+      .sc-carte { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="sc-barre">
+    <img src="/images/favicon.png" alt="IndramBoky">
+    <div class="sc-marque"><strong>IndramBoky</strong><small>Espace scolarité</small></div>
+    <div class="sc-actions">
+      <button type="button" class="sc-rond" id="btnBasculerTheme" title="Mode clair / sombre" aria-label="Changer entre mode clair et mode sombre"><i class="bi bi-moon-stars"></i></button>
+      <div class="dropdown">
+        <button type="button" class="sc-compte dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Mon compte">
+          <span class="sc-moi" id="scMoi">S</span><span class="sc-pn d-none d-sm-inline" id="scPrenomBarre">Scolarité</span><i class="bi bi-chevron-down small"></i>
+        </button>
+        <div class="dropdown-menu dropdown-menu-end sc-menu">
+          <div class="sc-menu-tete"><strong id="scNom">Scolarité</strong><small>Espace scolarité</small></div>
+          <button type="button" class="dropdown-item" id="btnMdp"><i class="bi bi-key"></i>Changer le mot de passe</button>
+          <button type="button" class="dropdown-item danger" id="btnQuitter"><i class="bi bi-box-arrow-right"></i>Se déconnecter</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="sc-hero">
+    <i class="bi bi-journal-bookmark-fill sc-deco" aria-hidden="true"></i>
+    <div class="sc-hero-int">
+      <h1 id="scBonjour">Bonjour</h1>
+      <p>Ajoutez la liste des étudiants inscrits ou réinscrits de votre département. Seuls ces étudiants pourront créer un compte sur IndramBoky.</p>
+    </div>
+  </section>
+
+  <main class="sc-page">
+    <div class="sc-chiffres" aria-live="polite">
+      <div class="sc-chiffre"><b id="scTotal">0</b><span>étudiants dans vos listes</span></div>
+      <div class="sc-chiffre"><b id="scNbDep">0</b><span>départements</span></div>
+      <div class="sc-chiffre"><b id="scDernier">–</b><span>dernier import</span></div>
+    </div>
+
+    <div class="sc-grille">
+      <!-- ===== Nouvelle liste ===== -->
+      <section class="sc-carte" aria-labelledby="titreNouvelle">
+        <h2 id="titreNouvelle">Ajouter une liste</h2>
+        <p class="sc-aide">Trois étapes, moins d'une minute.</p>
+
+        <div class="sc-etape premiere" id="etape1">
+          <div class="sc-num">1</div>
+          <div>
+            <h3>Pour quel département ?</h3>
+            <div class="row g-3">
+              <div class="col-12 col-sm-7">
+                <label class="form-label" for="scDepartement">Département</label>
+                <input class="form-control" id="scDepartement" list="listeDepartements" maxlength="100" placeholder="Nom du département" autocomplete="off">
+                <datalist id="listeDepartements"></datalist>
+                <div class="form-text">Par exemple : ENI, ENS, DEGS.</div>
+              </div>
+              <div class="col-12 col-sm-5">
+                <label class="form-label" for="scAnnee">Année universitaire</label>
+                <input class="form-control" id="scAnnee" maxlength="12" inputmode="numeric" placeholder="AAAA-AAAA" autocomplete="off">
+                <div class="form-text">Année de début et de fin, avec un tiret.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sc-etape" id="etape2">
+          <div class="sc-num">2</div>
+          <div>
+            <h3>Ajoutez la liste des étudiants</h3>
+            <label class="sc-depot" for="scFichier" id="scZoneDepot">
+              <i class="bi bi-file-earmark-spreadsheet"></i>
+              <span><strong id="scTitreDepot">Choisir ou déposer un fichier CSV</strong>
+              <small id="scSousDepot">Dans Excel : Enregistrer sous, puis CSV. Deux colonnes : matricule et nom prénom.</small></span>
+              <input type="file" id="scFichier" class="visually-hidden" accept=".csv,.txt,text/csv,text/plain">
+            </label>
+            <details class="sc-coller" id="scCollerBloc">
+              <summary>Ou collez la liste à la main</summary>
+              <textarea class="form-control" id="scListe" rows="5" placeholder="Une ligne par étudiant, au format&#10;matricule;NOM Prénom"></textarea>
+            </details>
+          </div>
+        </div>
+
+        <div class="sc-etape" id="etape3">
+          <div class="sc-num">3</div>
+          <div>
+            <h3>Vérifiez, puis importez</h3>
+            <div id="scApercu"><p class="sc-vide-apercu">La liste apparaîtra ici dès que vous aurez choisi un fichier.</p></div>
+            <div class="sc-action"><button type="button" class="btn btn-primary" id="btnImporter"><i class="bi bi-check2 me-1"></i>Importer la liste</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Mes listes ===== -->
+      <section class="sc-carte" aria-labelledby="titreMes">
+        <h2 id="titreMes">Mes listes</h2>
+        <p class="sc-aide">Les étudiants que vous avez ajoutés. Vous pouvez en retirer un en cas d'erreur.</p>
+        <div class="sc-groupes" id="scGroupes"></div>
+        <div class="utl-recherche mb-2"><i class="bi bi-search"></i><input type="text" id="scRecherche" placeholder="Rechercher un matricule ou un nom"></div>
+        <div id="scListeImports"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="/js/main.js"></script>
+  <script>
+    if (!exigerConnexion('scolarite')) { /* redirection gérée */ }
+    const e = echapper;
+    const u = getUtilisateur() || {};
+    document.getElementById('scNom').textContent = `${u.nom || ''} ${u.prenom || ''}`.trim() || 'Scolarité';
+    document.getElementById('scBonjour').textContent = u.prenom ? 'Bonjour ' + u.prenom : 'Bonjour';
+    document.getElementById('scPrenomBarre').textContent = u.prenom || 'Mon compte';
+    document.getElementById('scMoi').textContent = ((u.prenom || '?')[0] + (u.nom || '')[0]).toUpperCase().trim() || '?';
+    // Mode clair / sombre : même réglage que le reste de la plateforme
+    document.querySelector('#btnBasculerTheme i').className = document.documentElement.getAttribute('data-theme') === 'dark' ? 'bi bi-sun' : 'bi bi-moon-stars';
+    document.getElementById('btnBasculerTheme').addEventListener('click', basculerTheme);
+
+    /* ---------- Lecture de la liste (mêmes règles que le serveur) ---------- */
+    function lire(texte) {
+      const vus = new Set(); const lignes = []; let ignorees = 0, doublons = 0;
+      String(texte || '').replace(/^﻿/, '').split(/\r?\n/).forEach((brut) => {
+        const l = brut.replace(/"/g, '').trim();
+        if (!l) return;
+        if (/^[:;,\t\s]*$/.test(l)) { ignorees++; return; }
+        const [mat, ...reste] = l.split(/[:;,\t]/);
+        const matricule = (mat || '').trim();
+        if (!matricule || /^matricule$/i.test(matricule)) { ignorees++; return; }
+        if (vus.has(matricule.toUpperCase())) { doublons++; return; }
+        vus.add(matricule.toUpperCase());
+        lignes.push({ matricule, nom: reste.join(' ').trim() });
+      });
+      return { lignes, ignorees, doublons };
+    }
+    function anneeValide(v) { const m = /^(\d{4})\s*-\s*(\d{4})$/.exec(v.trim()); return !!m && Number(m[2]) === Number(m[1]) + 1; }
+    const pluriel = (n, mot) => n + ' ' + mot + (n > 1 ? 's' : '');
+
+    function majApercu() {
+      const r = lire(document.getElementById('scListe').value);
+      const sansNom = r.lignes.filter(x => !x.nom).length;
+      const nbIgn = r.ignorees + r.doublons;
+      const zone = document.getElementById('scApercu');
+      if (!r.lignes.length) {
+        zone.innerHTML = '<p class="sc-vide-apercu">La liste apparaîtra ici dès que vous aurez choisi un fichier.</p>';
+      } else {
+        zone.innerHTML = `<div class="sc-resume">
+            <span class="sc-pastille ok">${r.lignes.length} ${r.lignes.length > 1 ? 'étudiants prêts' : 'étudiant prêt'}</span>
+            ${nbIgn ? `<span class="sc-pastille alerte">${nbIgn} ${nbIgn > 1 ? 'lignes ignorées' : 'ligne ignorée'}</span>` : ''}
+            ${sansNom ? `<span class="sc-pastille alerte">${sansNom} sans nom</span>` : ''}
+          </div>
+          <table class="sc-apercu"><thead><tr><th>Matricule</th><th>Nom</th></tr></thead><tbody>
+          ${r.lignes.slice(0, 5).map(x => `<tr><td>${e(x.matricule)}</td><td>${x.nom ? e(x.nom) : '<span class="sc-manque">nom manquant</span>'}</td></tr>`).join('')}
+          ${r.lignes.length > 5 ? `<tr><td colspan="2" class="text-muted">… et ${pluriel(r.lignes.length - 5, 'autre')}</td></tr>` : ''}
+          </tbody></table>
+          ${sansNom ? '<div class="form-text">Sans nom, seul le matricule est vérifié à l\'inscription.</div>' : ''}`;
+      }
+      document.getElementById('etape2').classList.toggle('fait', r.lignes.length > 0);
+      document.getElementById('etape3').classList.remove('fait');
+      majEtape1();
+      return r;
+    }
+    function majEtape1() {
+      const ok = document.getElementById('scDepartement').value.trim() && anneeValide(document.getElementById('scAnnee').value);
+      document.getElementById('etape1').classList.toggle('fait', !!ok);
+    }
+    document.getElementById('scListe').addEventListener('input', majApercu);
+    document.getElementById('scDepartement').addEventListener('input', majEtape1);
+    document.getElementById('scAnnee').addEventListener('input', majEtape1);
+
+    /* ---------- Fichier CSV : choix ou glisser-déposer ---------- */
+    async function chargerFichier(f) {
+      if (!f) return;
+      let t = new TextDecoder('utf-8').decode(await f.arrayBuffer());
+      if (t.includes('�')) t = new TextDecoder('windows-1252').decode(await f.arrayBuffer()); // CSV d'Excel (accents)
+      document.getElementById('scListe').value = t.replace(/^﻿/, '').replace(/"/g, '').trim();
+      document.getElementById('scTitreDepot').textContent = f.name;
+      document.getElementById('scSousDepot').textContent = 'Fichier chargé. Cliquez pour en choisir un autre.';
+      majApercu();
+    }
+    document.getElementById('scFichier').addEventListener('change', async (ev) => { await chargerFichier(ev.target.files[0]); ev.target.value = ''; });
+    const zoneDepot = document.getElementById('scZoneDepot');
+    ['dragenter', 'dragover'].forEach(n => zoneDepot.addEventListener(n, (ev) => { ev.preventDefault(); zoneDepot.classList.add('survol'); }));
+    ['dragleave', 'drop'].forEach(n => zoneDepot.addEventListener(n, (ev) => { ev.preventDefault(); zoneDepot.classList.remove('survol'); }));
+    zoneDepot.addEventListener('drop', (ev) => chargerFichier(ev.dataTransfer && ev.dataTransfer.files[0]));
+
+    /* ---------- Mes listes ---------- */
+    let imports = [], groupe = '';
+    const cleGroupe = (m) => `${m.departement || '—'} · ${m.annee || '—'}`;
+    const initiales = (n) => String(n || '?').trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase() || '?';
+    function afficher() {
+      document.getElementById('scTotal').textContent = imports.length;
+      document.getElementById('scNbDep').textContent = new Set(imports.map(m => m.departement).filter(Boolean)).size;
+      const dernier = imports.reduce((a, m) => (m.ajoute_le && (!a || m.ajoute_le > a) ? m.ajoute_le : a), null);
+      document.getElementById('scDernier').textContent = dernier ? new Date(dernier).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : '–';
+      document.getElementById('listeDepartements').innerHTML = [...new Set(imports.map(m => m.departement).filter(Boolean))].map(d => `<option value="${e(d)}">`).join('');
+
+      const compte = {}; imports.forEach(m => { const k = cleGroupe(m); compte[k] = (compte[k] || 0) + 1; });
+      if (groupe && !compte[groupe]) groupe = '';
+      const cles = Object.keys(compte);
+      document.getElementById('scGroupes').innerHTML = cles.length > 1
+        ? `<button type="button" class="sc-groupe ${groupe ? '' : 'actif'}" data-groupe="">Toutes<b>${imports.length}</b></button>` + cles.map(k => `<button type="button" class="sc-groupe ${groupe === k ? 'actif' : ''}" data-groupe="${e(k)}">${e(k)}<b>${compte[k]}</b></button>`).join('')
+        : '';
+
+      const q = document.getElementById('scRecherche').value.trim().toLowerCase();
+      const l = imports.filter(m => (!groupe || cleGroupe(m) === groupe) && (!q || `${m.matricule} ${m.nom_complet || ''}`.toLowerCase().includes(q)));
+      document.getElementById('scListeImports').innerHTML = !imports.length
+        ? '<div class="sc-liste-vide"><i class="bi bi-journal-plus"></i>Aucune liste pour le moment.<br>Importez votre première liste pour commencer.</div>'
+        : l.length ? l.slice(0, 200).map(m => `
+          <div class="sc-ligne"><span class="sc-avatar" aria-hidden="true">${e(initiales(m.nom_complet))}</span>
+            <div class="sc-id"><strong>${e(m.nom_complet || 'Nom non renseigné')}</strong><small>${e(m.matricule)} · ${e(cleGroupe(m))}</small></div>
+            <button type="button" class="btn btn-sm btn-outline-danger" data-retirer="${e(m.matricule)}" aria-label="Retirer ${e(m.matricule)}"><i class="bi bi-trash"></i></button></div>`).join('')
+          + (l.length > 200 ? '<p class="text-muted small mt-2 mb-0">Les 200 premiers résultats sont affichés : utilisez la recherche.</p>' : '')
+        : '<p class="text-muted small mb-0">Aucun étudiant ne correspond à votre recherche.</p>';
+    }
+    async function charger() { try { imports = await apiFetch('/scolarite/matricules'); afficher(); } catch (err) { toast(err.message, 'erreur'); } }
+    document.getElementById('scRecherche').addEventListener('input', afficher);
+    document.getElementById('scGroupes').addEventListener('click', (ev) => { const b = ev.target.closest('[data-groupe]'); if (!b) return; groupe = b.dataset.groupe; afficher(); });
+
+    document.getElementById('btnImporter').addEventListener('click', async () => {
+      const departement = document.getElementById('scDepartement').value.trim(), annee = document.getElementById('scAnnee').value.replace(/\s+/g, ''), liste = document.getElementById('scListe').value;
+      if (!departement) return toast('Indiquez le département (étape 1).', 'erreur');
+      if (!anneeValide(annee)) return toast("Écrivez l'année universitaire avec deux années qui se suivent, séparées par un tiret.", 'erreur');
+      if (!lire(liste).lignes.length) return toast("Ajoutez d'abord la liste des étudiants (étape 2).", 'erreur');
+      const btn = document.getElementById('btnImporter'); btn.disabled = true;
+      try {
+        const r = await apiFetch('/scolarite/matricules', { method: 'POST', body: JSON.stringify({ departement, annee, liste }) });
+        toast(r.message);
+        document.getElementById('scListe').value = '';
+        document.getElementById('scTitreDepot').textContent = 'Choisir ou déposer un fichier CSV';
+        document.getElementById('scSousDepot').textContent = 'Dans Excel : Enregistrer sous, puis CSV. Deux colonnes : matricule et nom prénom.';
+        majApercu(); document.getElementById('etape3').classList.add('fait'); charger();
+      } catch (err) { toast(err.message, 'erreur'); } finally { btn.disabled = false; }
+    });
+    document.getElementById('scListeImports').addEventListener('click', async (ev) => {
+      const b = ev.target.closest('[data-retirer]'); if (!b) return;
+      const ok = await alerteSweet({ title: 'Retirer ce matricule ?', text: "Cet étudiant ne pourra plus créer de compte (s'il n'en a pas déjà un).", icon: 'warning', showCancelButton: true, confirmButtonText: 'Retirer', cancelButtonText: 'Annuler', reverseButtons: true });
+      if (!ok.isConfirmed) return;
+      try { const r = await apiFetch('/scolarite/matricules/' + encodeURIComponent(b.dataset.retirer), { method: 'DELETE' }); toast(r.message); charger(); } catch (err) { toast(err.message, 'erreur'); }
+    });
+
+    /* ---------- Compte ---------- */
+    document.getElementById('btnMdp').addEventListener('click', async () => {
+      const c = await alerteSweet({
+        title: 'Changer le mot de passe', didOpen: () => activerOeil('swAncien', 'swNouveau'), showCancelButton: true, confirmButtonText: 'Enregistrer', cancelButtonText: 'Annuler', reverseButtons: true, focusConfirm: false,
+        html: `<div class="text-start"><label class="form-label small mb-1" for="swAncien">Mot de passe actuel</label><input id="swAncien" type="password" class="form-control mb-2" autocomplete="current-password">
+               <label class="form-label small mb-1" for="swNouveau">Nouveau mot de passe (8 caractères minimum)</label><input id="swNouveau" type="password" class="form-control" autocomplete="new-password"></div>`,
+        preConfirm: () => ({ ancien_mot_de_passe: document.getElementById('swAncien').value, nouveau_mot_de_passe: document.getElementById('swNouveau').value })
+      });
+      if (!c.isConfirmed) return;
+      if ((c.value.nouveau_mot_de_passe || '').length < 8) return toast('Le nouveau mot de passe doit contenir au moins 8 caractères.', 'erreur');
+      try { const r = await apiFetch('/auth/profil/mot-de-passe', { method: 'PUT', body: JSON.stringify(c.value) }); toast(r.message); } catch (err) { toast(err.message, 'erreur'); }
+    });
+    document.getElementById('btnQuitter').addEventListener('click', async () => {
+      const choix = await alerteSweet({
+        icon: 'question', title: 'Se déconnecter ?', text: 'Vous devrez vous reconnecter pour accéder à votre espace.',
+        showCancelButton: true, confirmButtonText: 'Oui, me déconnecter', cancelButtonText: 'Rester connecté', reverseButtons: true
+      });
+      if (!choix.isConfirmed) return;
+      localStorage.removeItem('token'); localStorage.removeItem('utilisateur');
+      await alerteSweet({ icon: 'success', title: 'À bientôt !', text: 'Vous êtes déconnecté.', timer: 1300, timerProgressBar: true, showConfirmButton: false });
+      window.location.href = '/login.html';
+    });
+    charger();
+  </script>
+</body>
+</html>

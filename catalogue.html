@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0B2D5C">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="/images/favicon.png"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <title>Catalogue - IndramBoky</title>
+  <link href="/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script>(function(){if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark");})();</script>
+</head>
+<body>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <main class="main-content">
+
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+      <h1 class="h4 mb-0">Catalogue des livres</h1>
+      <a href="/mes-livres.html" class="btn btn-outline-primary btn-sm"><i class="bi bi-journal-bookmark"></i> Mes livres</a>
+    </div>
+
+    <div class="catalogue-layout">
+      <div class="barre-catalogue">
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-search"></i></span>
+          <input type="text" class="form-control" id="champRecherche" placeholder="Rechercher par titre ou auteur" aria-label="Rechercher par titre ou auteur">
+        </div>
+        <select class="form-select" id="filtreCategorie" aria-label="Catégorie"><option value="">Toutes les catégories</option></select>
+        <select class="form-select" id="filtreDispo" aria-label="Disponibilité">
+          <option value="">Tous les livres</option><option value="disponible">Disponibles</option><option value="emprunte">Déjà empruntés</option>
+        </select>
+        <button type="button" class="btn btn-outline-secondary btn-reinit d-none" id="btnReinit"><i class="bi bi-arrow-counterclockwise me-1"></i>Réinitialiser</button>
+      </div>
+      <section class="flex-grow-1 min-w-0">
+        <div id="messageInfo" class="alert alert-info d-none"></div>
+        <div class="row g-3" id="listeLivres"></div>
+      </section>
+    </div>
+
+    </main>
+  </div>
+
+  <!-- Modal Publier un livre -->
+  <!-- Modale : demande d'emprunt -->
+  <div class="modal fade" id="modalDemande" tabindex="-1" aria-labelledby="titreModalDemande" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="titreModalDemande">Demander à emprunter</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <form id="formDemande" novalidate>
+          <div class="modal-body">
+            <div id="erreurDemande" class="alert alert-danger d-none" role="alert"></div>
+            <p class="mb-3"><i class="bi bi-book text-primary"></i> <strong id="demandeTitreLivre"></strong></p>
+
+            <label class="form-label" for="dureeRetour">Durée de l'emprunt</label>
+            <select class="form-select" id="dureeRetour">
+              <option value="1">1 jour</option><option value="2">2 jours</option><option value="3">3 jours</option>
+              <option value="4">4 jours</option><option value="5">5 jours</option><option value="6">6 jours</option>
+              <option value="7">1 semaine</option><option value="14" selected>2 semaines</option><option value="30">1 mois</option>
+              <option value="autre">Choisir une date précise…</option>
+            </select>
+            <div class="mt-2 d-none" id="blocDateRetour">
+              <label class="form-label" for="dateRetour">Date de retour prévue</label>
+              <input type="date" class="form-control" id="dateRetour" required>
+            </div>
+            <div class="form-aide mt-2" id="resumeDuree"></div>
+            <p class="small text-muted mt-3 mb-0">Le propriétaire du livre recevra une notification et pourra accepter ou refuser votre demande.</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+            <button type="submit" class="btn btn-primary" id="btnEnvoyerDemande"><i class="bi bi-send"></i> Envoyer la demande</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modalDetails" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title" id="detTitre"></h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button></div>
+      <div class="modal-body" id="detCorps"></div>
+    </div></div>
+  </div>
+
+
+  <script src="/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="/js/main.js"></script>
+  <script>
+    if (!exigerConnexion()) { /* redirection gérée */ }
+    initSidebar('catalogue');
+    const utilisateur = getUtilisateur();
+
+    const listeLivres = document.getElementById('listeLivres');
+    const champRecherche = document.getElementById('champRecherche');
+    const messageInfo = document.getElementById('messageInfo');
+
+    let categories = [];
+    let livresCharges = [], livresAffiches = [];
+    const rechercheUrl = new URLSearchParams(window.location.search).get('recherche');
+    if (rechercheUrl) champRecherche.value = rechercheUrl;
+    let demandesEnAttente = new Set(); // livres pour lesquels j'ai déjà une demande en attente
+
+    async function chargerMesDemandes() {
+      try {
+        const demandes = await apiFetch('/demandes/envoyees');
+        demandesEnAttente = new Set(demandes.filter(d => d.statut === 'en_attente').map(d => d.id_livre));
+      } catch (err) { /* non bloquant */ }
+    }
+
+
+    async function chargerCategories() {
+      try {
+        categories = await apiFetch('/categories');
+        const options = categories.map(c => `<option value="${c.id_categorie}">${echapper(c.nom_categorie)}</option>`).join('');
+        document.getElementById('filtreCategorie').innerHTML = '<option value="">Toutes les catégories</option>' + options;
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function badgeDisponibilite(dispo) {
+      return dispo === 'disponible'
+        ? '<span class="badge bg-success-subtle text-success">Disponible</span>'
+        : '<span class="badge bg-danger-subtle text-danger">Déjà emprunté</span>';
+    }
+
+    function carteLivre(livre) {
+      const image = livre.image
+        ? `<img src="${echapper(livre.image)}" class="card-img-top" alt="${echapper(livre.titre)}" loading="lazy" decoding="async">`
+        : couvertureTexte(livre.titre, (categories.find(c => c.id_categorie === livre.id_categorie) || {}).nom_categorie);
+
+      const estMonLivre = utilisateur && livre.id_proprietaire === utilisateur.id_utilisateur;
+
+      // Le livre reste « Disponible » tant que son propriétaire n'a pas accepté une demande.
+      let boutonAction;
+      if (estMonLivre) boutonAction = `<button class="btn btn-outline-secondary btn-sm w-100" disabled><i class="bi bi-person-check"></i> Votre livre</button>`;
+      else if (livre.disponibilite !== 'disponible') boutonAction = `<button class="btn btn-secondary btn-sm w-100" disabled><i class="bi bi-lock"></i> Déjà emprunté</button>`;
+      else if (demandesEnAttente.has(livre.id_livre)) boutonAction = `<button class="btn btn-outline-primary btn-sm w-100" disabled><i class="bi bi-hourglass-split"></i> Demande envoyée</button>`;
+      else boutonAction = `<button class="btn btn-primary btn-sm w-100 btn-demander" data-id="${livre.id_livre}" data-titre="${echapper(livre.titre)}">Demander</button>`;
+
+
+      return `
+        <div class="col-xl-3 col-lg-4 col-sm-6 col-12">
+          <div class="card h-100 card-livre">
+            ${image}
+            <div class="card-body">
+              <p class="mb-1 fw-semibold">${echapper(livre.titre)}</p>
+              <p class="mb-2 small text-muted">${echapper(livre.auteur)}</p>
+              <div class="carte-badges">${badgeDisponibilite(livre.disponibilite)}${livre.nom_categorie ? `<span class="badge bg-primary-subtle text-primary">${echapper(livre.nom_categorie)}</span>` : ''}${badgeEtat(livre.etat_livre)}</div>
+              <p class="mb-2 small text-muted"><i class="bi bi-person me-1"></i>${echapper(livre.nom_proprietaire)} ${echapper(livre.prenom_proprietaire)}</p>
+              <div class="carte-actions">
+                <button class="btn btn-outline-primary btn-sm btn-details" data-id="${livre.id_livre}" title="Voir les détails" aria-label="Voir les détails"><i class="bi bi-eye"></i></button>
+                ${boutonAction}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function chargerLivres() {
+      try {
+        const params = new URLSearchParams();
+        if (champRecherche.value.trim()) params.set('recherche', champRecherche.value.trim());
+        const cat = document.getElementById('filtreCategorie').value;
+        if (cat) params.set('id_categorie', cat);
+
+        let livres = await apiFetch(`/livres?${params.toString()}`);
+        // Mes propres livres se gèrent dans « Mes livres » : le catalogue ne montre que ceux des autres étudiants
+        livres = livres.filter(l => !(utilisateur && l.id_proprietaire === utilisateur.id_utilisateur));
+        livresCharges = livres;
+        const dispo = document.getElementById('filtreDispo').value;
+        if (dispo) livres = livres.filter(l => dispo === 'disponible' ? l.disponibilite === 'disponible' : l.disponibilite !== 'disponible');
+        livresAffiches = livres;
+
+        if (livres.length === 0) {
+          messageInfo.textContent = 'Aucun livre des autres étudiants ne correspond à votre recherche.';
+          messageInfo.classList.remove('d-none');
+          listeLivres.innerHTML = '';
+          return;
+        }
+
+        messageInfo.classList.add('d-none');
+        listeLivres.innerHTML = livres.map(carteLivre).join('');
+
+        document.querySelectorAll('.btn-details').forEach(btn => {
+          btn.addEventListener('click', () => voirDetails(parseInt(btn.dataset.id, 10)));
+        });
+        document.querySelectorAll('.btn-demander').forEach(btn => {
+          btn.addEventListener('click', () => demanderPret(btn.dataset.id, btn.dataset.titre));
+        });
+      } catch (err) {
+        messageInfo.className = 'alert alert-danger';
+        messageInfo.textContent = err.message;
+        messageInfo.classList.remove('d-none');
+      }
+    }
+
+    // --- Demande d'emprunt : modale avec choix de la date de retour ---
+    const modalDemande = new bootstrap.Modal(document.getElementById('modalDemande'));
+    const champDateRetour = document.getElementById('dateRetour');
+    const erreurDemande = document.getElementById('erreurDemande');
+    let livreDemande = null;
+
+    const versIso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const dansJours = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return versIso(d); };
+
+    function demanderPret(idLivre, titre) {
+      if (!getToken()) {
+        window.location.href = '/login.html';
+        return;
+      }
+      livreDemande = idLivre;
+      document.getElementById('demandeTitreLivre').textContent = titre || 'Ce livre';
+      champDateRetour.min = dansJours(1);
+      champDateRetour.max = dansJours(365);
+      listeDuree.value = '14';
+      appliquerDuree();
+      erreurDemande.classList.add('d-none');
+      modalDemande.show();
+    }
+
+    // La durée se choisit dans une liste ; « date précise » affiche le calendrier
+    const listeDuree = document.getElementById('dureeRetour');
+    function majResumeDuree() {
+      const v = champDateRetour.value;
+      const resume = document.getElementById('resumeDuree');
+      if (!v) { resume.textContent = ''; return; }
+      const n = Math.round((new Date(v + 'T00:00:00') - new Date(new Date().setHours(0, 0, 0, 0))) / 86400000);
+      resume.textContent = n >= 1 ? `Retour le ${new Date(v + 'T00:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })} (dans ${n} jour${n > 1 ? 's' : ''}).` : '';
+    }
+    function appliquerDuree() {
+      const precise = listeDuree.value === 'autre';
+      document.getElementById('blocDateRetour').classList.toggle('d-none', !precise);
+      if (!precise) champDateRetour.value = dansJours(parseInt(listeDuree.value, 10));
+      majResumeDuree();
+    }
+    listeDuree.addEventListener('change', appliquerDuree);
+    champDateRetour.addEventListener('input', majResumeDuree);
+
+    document.getElementById('formDemande').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const date = champDateRetour.value;
+      if (!date || date < champDateRetour.min || date > champDateRetour.max) {
+        erreurDemande.textContent = 'Choisissez une date de retour valide (à partir de demain, dans un an maximum).';
+        erreurDemande.classList.remove('d-none');
+        return;
+      }
+      const btn = document.getElementById('btnEnvoyerDemande');
+      btn.disabled = true;
+      try {
+        await apiFetch('/demandes', {
+          method: 'POST',
+          body: JSON.stringify({ id_livre: livreDemande, date_prevue_retour: date })
+        });
+        modalDemande.hide();
+        toast('Demande envoyée. Le propriétaire a été notifié.');
+        demandesEnAttente.add(parseInt(livreDemande, 10));
+        chargerLivres();
+      } catch (err) {
+        erreurDemande.textContent = err.message;
+        erreurDemande.classList.remove('d-none');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    const modalDetails = new bootstrap.Modal(document.getElementById('modalDetails'));
+    function voirDetails(id) {
+      const l = livresAffiches.find(x => x.id_livre === id);
+      if (!l) return;
+      const cat = (categories.find(c => c.id_categorie === l.id_categorie) || {}).nom_categorie || '—';
+      const mien = utilisateur && l.id_proprietaire === utilisateur.id_utilisateur;
+      document.getElementById('detTitre').textContent = l.titre;
+      document.getElementById('detCorps').innerHTML = `
+        <dl class="row mb-3 small">
+          <dt class="col-4 text-muted">Auteur</dt><dd class="col-8">${echapper(l.auteur || '—')}</dd>
+          <dt class="col-4 text-muted">Catégorie</dt><dd class="col-8">${echapper(cat)}</dd>
+          <dt class="col-4 text-muted">État</dt><dd class="col-8">${badgeEtat(l.etat_livre) || echapper(libelleEtat(l.etat_livre))}</dd>
+          <dt class="col-4 text-muted">Statut</dt><dd class="col-8">${badgeDisponibilite(l.disponibilite)}</dd>
+          <dt class="col-4 text-muted">Propriétaire</dt><dd class="col-8">${echapper(l.nom_proprietaire)} ${echapper(l.prenom_proprietaire)}</dd>
+        </dl>
+        <p class="small mb-3">${echapper(l.description || 'Aucune description.')}</p>
+        ${(!mien && l.disponibilite === 'disponible' && !demandesEnAttente.has(l.id_livre)) ? `<button class="btn btn-primary w-100" id="detDemander">Demander ce livre</button>` : ''}`;
+      const bd = document.getElementById('detDemander');
+      if (bd) bd.onclick = () => { modalDetails.hide(); demanderPret(l.id_livre, l.titre); };
+      modalDetails.show();
+    }
+
+    champRecherche.addEventListener('input', () => {
+      clearTimeout(window._t);
+      window._t = setTimeout(chargerLivres, 300);
+    });
+    document.getElementById('filtreDispo').addEventListener('change', chargerLivres);
+    document.getElementById('filtreCategorie').addEventListener('change', chargerLivres);
+
+    // Réinitialiser : visible seulement quand un filtre est actif
+    function majBoutonReinit() {
+      const actif = champRecherche.value.trim() || document.getElementById('filtreCategorie').value || document.getElementById('filtreDispo').value;
+      document.getElementById('btnReinit').classList.toggle('d-none', !actif);
+    }
+    ['input', 'change'].forEach(ev => document.querySelector('.barre-catalogue').addEventListener(ev, majBoutonReinit));
+    document.getElementById('btnReinit').addEventListener('click', () => {
+      champRecherche.value = '';
+      document.getElementById('filtreCategorie').value = '';
+      document.getElementById('filtreDispo').value = '';
+      majBoutonReinit();
+      chargerLivres();
+    });
+    majBoutonReinit();
+
+    chargerCategories();
+    chargerMesDemandes().then(chargerLivres);
+  </script>
+</body>
+</html>

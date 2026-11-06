@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0B2D5C">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="/images/favicon.png"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <title>Mon profil - IndramBoky</title>
+  <link href="/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script>(function(){if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark");})();</script>
+</head>
+<body>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <main class="main-content page-etroite">
+
+    <div class="profil-cover mb-5">
+      <div class="profil-cover-bandeau"></div>
+      <div class="profil-cover-infos">
+        <div class="profil-avatar-wrapper">
+          <div class="profil-avatar" id="profilAvatar">--</div>
+          <button type="button" class="profil-btn-camera profil-btn-camera-avatar" id="btnChangerAvatar" title="Changer la photo de profil" aria-label="Changer la photo de profil">
+            <i class="bi bi-camera-fill"></i>
+          </button>
+          <input type="file" id="inputAvatar" accept="image/png,image/jpeg,image/webp" class="d-none">
+        </div>
+        <div class="profil-cover-texte">
+          <h1 class="h4 mb-0" id="profilNomComplet">…</h1>
+          <p class="mb-0 text-muted small" id="profilSousTitre">…</p>
+          <p class="mb-0 mt-1 d-flex flex-wrap gap-2 align-items-center"><span class="pastille-role proprietaire" id="profilRole"></span><span class="small text-muted" id="profilMembre"></span></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4" id="zoneStatsProfil"></div>
+
+    <div class="row g-4">
+
+      <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white fw-semibold small text-muted"><i class="bi bi-person-vcard me-1"></i>Informations personnelles</div>
+          <div class="card-body">
+
+            <div id="messageInfo" class="alert alert-success d-none"></div>
+            <div id="erreurInfo" class="alert alert-danger d-none"></div>
+
+            <form id="formProfil" novalidate>
+
+              <p class="section-form"><i class="bi bi-person"></i> Identité</p>
+              <div class="row g-3 mb-3">
+                <div class="col-12 col-sm-6">
+                  <label class="form-label" for="nom">Nom</label>
+                  <div class="input-group"><span class="input-group-text"><i class="bi bi-person"></i></span>
+                    <input type="text" class="form-control" id="nom" maxlength="100" required autocomplete="family-name"></div>
+                </div>
+                <div class="col-12 col-sm-6">
+                  <label class="form-label" for="prenom">Prénom</label>
+                  <div class="input-group"><span class="input-group-text"><i class="bi bi-person"></i></span>
+                    <input type="text" class="form-control" id="prenom" maxlength="100" required autocomplete="given-name"></div>
+                </div>
+                <div class="col-12">
+                  <span class="form-label d-block">Sexe</span>
+                  <div class="choix-sexe" role="radiogroup" aria-label="Sexe">
+                      <input type="radio" name="sexe" id="sexeM" value="M">
+                      <label for="sexeM"><span class="icone-sexe"><i class="bi bi-gender-male"></i></span>Masculin</label>
+                      <input type="radio" name="sexe" id="sexeF" value="F">
+                      <label for="sexeF"><span class="icone-sexe"><i class="bi bi-gender-female"></i></span>Féminin</label>
+                    </div>
+                </div>
+              </div>
+
+              <p class="section-form"><i class="bi bi-lock"></i> Compte <span class="text-muted fw-normal">(non modifiable)</span></p>
+              <div class="row g-3 mb-3">
+                <div class="col-12 col-sm-5">
+                  <label class="form-label" for="matricule">Matricule</label>
+                  <div class="input-group"><span class="input-group-text"><i class="bi bi-hash"></i></span>
+                    <input type="text" class="form-control" id="matricule" disabled></div>
+                </div>
+                <div class="col-12 col-sm-7">
+                  <label class="form-label" for="email">Email</label>
+                  <div class="input-group"><span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                    <input type="email" class="form-control" id="email" disabled></div>
+                </div>
+                <div class="col-12"><div class="form-text mt-0">Contactez un administrateur pour changer votre email ou votre matricule.</div></div>
+              </div>
+
+              <div id="blocEtudes">
+                <p class="section-form"><i class="bi bi-mortarboard"></i> Études</p>
+                <div class="row g-3 mb-3">
+                  <div class="col-12 col-sm-8">
+                    <label class="form-label" for="filiere">Filière</label>
+                    <div class="input-group"><span class="input-group-text"><i class="bi bi-mortarboard"></i></span>
+                      <input type="text" class="form-control" id="filiere" maxlength="100" placeholder="Ex. Informatique, Gestion, Droit"></div>
+                  </div>
+                  <div class="col-12 col-sm-4">
+                    <label class="form-label" for="niveau_etude">Niveau</label>
+                    <select class="form-select" id="niveau_etude">
+                      <option value="L1">L1</option><option value="L2">L2</option><option value="L3">L3</option>
+                      <option value="M1">M1</option><option value="M2">M2</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <p class="section-form"><i class="bi bi-telephone"></i> Contact</p>
+              <div class="mb-4">
+                <label class="form-label" for="telephone">Téléphone</label>
+                <div class="input-group"><span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                  <input type="tel" class="form-control" id="telephone" maxlength="20" placeholder="Ex. 034 00 000 00" autocomplete="tel"></div>
+                <div class="invalid-feedback" id="erreurTel">Numéro invalide (chiffres, espaces ou + uniquement).</div>
+              </div>
+
+              <div class="d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary" id="btnEnregistrer"><i class="bi bi-check2-circle me-1"></i>Enregistrer les modifications</button>
+                <button type="button" class="btn btn-outline-secondary" id="btnAnnuler"><i class="bi bi-arrow-counterclockwise me-1"></i>Annuler</button>
+                <button type="button" class="btn btn-outline-danger ms-sm-auto d-none" id="btnSupprimerPhoto"><i class="bi bi-trash3 me-1"></i>Supprimer la photo</button>
+              </div>
+            </form>
+
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white fw-semibold small text-muted"><i class="bi bi-shield-lock me-1"></i>Sécurité</div>
+          <div class="card-body">
+
+            <div id="messageMdp" class="alert alert-success d-none"></div>
+            <div id="erreurMdp" class="alert alert-danger d-none"></div>
+
+            <form id="formMotDePasse">
+              <div class="mb-3">
+                <label class="form-label" for="ancienMotDePasse">Ancien mot de passe</label>
+                <div class="lg-champ"><i class="bi bi-key lg-ic"></i>
+                  <input type="password" id="ancienMotDePasse" required autocomplete="current-password">
+                  <button class="lg-oeil" type="button" data-cible="ancienMotDePasse" tabindex="-1" aria-label="Afficher le mot de passe"><i class="bi bi-eye"></i></button></div>
+              </div>
+              <div class="mb-2">
+                <label class="form-label" for="nouveauMotDePasse">Nouveau mot de passe</label>
+                <div class="lg-champ"><i class="bi bi-lock lg-ic"></i>
+                  <input type="password" id="nouveauMotDePasse" minlength="6" required autocomplete="new-password">
+                  <button class="lg-oeil" type="button" data-cible="nouveauMotDePasse" tabindex="-1" aria-label="Afficher le mot de passe"><i class="bi bi-eye"></i></button></div>
+              </div>
+              <div class="force-mdp mb-1" id="forceMdp" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+              <p class="form-text mt-0 mb-3" id="texteForce">Au moins 6 caractères. Mélangez lettres, chiffres et symboles.</p>
+              <div class="mb-3">
+                <label class="form-label" for="confirmationMotDePasse">Confirmer le nouveau mot de passe</label>
+                <div class="lg-champ"><i class="bi bi-lock-fill lg-ic"></i>
+                  <input type="password" id="confirmationMotDePasse" minlength="6" required autocomplete="new-password">
+                  <button class="lg-oeil" type="button" data-cible="confirmationMotDePasse" tabindex="-1" aria-label="Afficher le mot de passe"><i class="bi bi-eye"></i></button></div>
+                <div class="form-text d-none text-danger" id="erreurConfirmation">Les mots de passe ne correspondent pas.</div>
+              </div>
+              <button type="submit" class="btn btn-outline-primary w-100"><i class="bi bi-shield-check me-1"></i>Changer le mot de passe</button>
+            </form>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    </main>
+  </div>
+
+  <script src="/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="/js/main.js"></script>
+  <script>
+    if (!exigerConnexion()) { /* redirection gérée */ }
+    initSidebar('profil');
+
+    const estAdmin = (getUtilisateur() || {}).role === 'admin';
+    let fichierAvatarSelectionne = null;
+    let profilCharge = null;
+
+    function afficherAvatar(url, initiales) {
+      const conteneur = document.getElementById('profilAvatar');
+      conteneur.innerHTML = url ? `<img src="${echapper(url)}" alt="Photo de profil">` : echapper(initiales);
+      document.getElementById('btnSupprimerPhoto').classList.toggle('d-none', !url);
+    }
+
+    function remplirFormulaire(profil) {
+      document.getElementById('nom').value = profil.nom;
+      document.getElementById('prenom').value = profil.prenom;
+      document.getElementById('matricule').value = profil.matricule;
+      document.getElementById('email').value = profil.email;
+      if (document.getElementById('filiere')) {   // absents pour un administrateur
+        document.getElementById('filiere').value = profil.filiere || '';
+        document.getElementById('niveau_etude').value = profil.niveau_etude || 'L3';
+      }
+      document.getElementById('telephone').value = profil.telephone || '';
+      document.getElementById(profil.sexe === 'F' ? 'sexeF' : 'sexeM').checked = true;
+      document.getElementById('telephone').classList.remove('is-invalid');
+    }
+
+    function afficherEntete(profil) {
+      afficherAvatar(profil.photo_profil, ((profil.prenom || '?')[0] + (profil.nom || '?')[0]).toUpperCase());
+      document.getElementById('profilNomComplet').textContent = `${profil.nom} ${profil.prenom}`;
+      document.getElementById('profilRole').innerHTML = estAdmin
+        ? '<i class="bi bi-shield-check"></i> Administrateur'
+        : `<i class="bi bi-person-badge"></i> ${profil.sexe === 'F' ? 'Étudiante' : 'Étudiant'}`;
+      document.getElementById('profilSousTitre').textContent = estAdmin
+        ? profil.email
+        : ([profil.filiere, profil.niveau_etude].filter(Boolean).join(' · ') || profil.matricule);
+    }
+
+    document.getElementById('btnChangerAvatar').addEventListener('click', () => document.getElementById('inputAvatar').click());
+    document.getElementById('inputAvatar').addEventListener('change', async (e) => {
+      let fichier = e.target.files[0];
+      if (!fichier) return;
+      if (fichier.size > 30 * 1024 * 1024) { toast('Image trop lourde (30 Mo maximum).', 'erreur'); e.target.value = ''; return; }
+      fichier = await reduireImage(fichier, 600);
+      if (fichier.size > 5 * 1024 * 1024) { toast("Image trop lourde même après réduction. Choisissez une autre photo.", 'erreur'); e.target.value = ''; return; }
+      fichierAvatarSelectionne = fichier;
+      afficherAvatar(URL.createObjectURL(fichier));
+    });
+
+    document.getElementById('btnSupprimerPhoto').addEventListener('click', async () => {
+      // Photo choisie mais pas encore enregistrée : on annule simplement le choix
+      if (fichierAvatarSelectionne) {
+        fichierAvatarSelectionne = null;
+        document.getElementById('inputAvatar').value = '';
+        afficherAvatar(profilCharge.photo_profil, ((profilCharge.prenom || '?')[0] + (profilCharge.nom || '?')[0]).toUpperCase());
+        return;
+      }
+      const ok = await confirmer({ titre: 'Supprimer la photo', message: 'Votre photo de profil sera supprimée. Vos initiales seront affichées à la place.', texteOk: 'Supprimer', danger: true });
+      if (!ok) return;
+      const formData = new FormData();
+      ['nom', 'prenom', 'sexe', 'filiere', 'niveau_etude', 'telephone'].forEach(k => formData.append(k, profilCharge[k] || ''));
+      formData.append('supprimer_avatar', '1');
+      try {
+        const response = await fetch('/api/auth/profil', { method: 'PUT', headers: { 'Authorization': `Bearer ${getToken()}` }, body: formData });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message);
+        profilCharge.photo_profil = null;
+        afficherEntete(profilCharge);
+        const utilisateur = getUtilisateur();
+        utilisateur.photo_profil = null;
+        localStorage.setItem('utilisateur', JSON.stringify(utilisateur));
+        document.querySelector('.topbar')?.remove();
+        initSidebar('profil');
+        toast(data.message || 'Photo supprimée.');
+      } catch (err) {
+        toast(err.message, 'erreur');
+      }
+    });
+
+    async function chargerProfil() {
+      try {
+        const profil = await apiFetch('/auth/profil');
+        profilCharge = profil;
+        remplirFormulaire(profil);
+        afficherEntete(profil);
+
+        if (profil.date_inscription) {
+          document.getElementById('profilMembre').textContent = `Membre depuis le ${new Date(profil.date_inscription).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`;
+        }
+      } catch (err) {
+        document.getElementById('erreurInfo').textContent = err.message;
+        document.getElementById('erreurInfo').classList.remove('d-none');
+      }
+    }
+
+    document.getElementById('btnAnnuler').addEventListener('click', () => {
+      if (profilCharge) { remplirFormulaire(profilCharge); fichierAvatarSelectionne = null; afficherEntete(profilCharge); }
+    });
+
+    document.getElementById('telephone').addEventListener('input', (e) => {
+      const v = e.target.value.trim();
+      e.target.classList.toggle('is-invalid', v !== '' && !/^[0-9+ ().-]{6,20}$/.test(v));
+    });
+
+    document.getElementById('formProfil').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const messageInfo = document.getElementById('messageInfo');
+      const erreurInfo = document.getElementById('erreurInfo');
+      messageInfo.classList.add('d-none');
+      erreurInfo.classList.add('d-none');
+
+      const nom = document.getElementById('nom').value.trim();
+      const prenom = document.getElementById('prenom').value.trim();
+      const telephone = document.getElementById('telephone').value.trim();
+      const filiere = estAdmin ? '' : document.getElementById('filiere').value.trim();
+      const niveau_etude = estAdmin ? '' : document.getElementById('niveau_etude').value;
+
+      if (!nom || !prenom) { erreurInfo.textContent = 'Le nom et le prénom sont obligatoires.'; erreurInfo.classList.remove('d-none'); return; }
+      if (telephone && !/^[0-9+ ().-]{6,20}$/.test(telephone)) { document.getElementById('telephone').classList.add('is-invalid'); document.getElementById('telephone').focus(); return; }
+
+      const formData = new FormData();
+      formData.append('nom', nom);
+      formData.append('prenom', prenom);
+      formData.append('sexe', document.querySelector('input[name="sexe"]:checked').value);
+      formData.append('filiere', filiere);
+      formData.append('niveau_etude', niveau_etude);
+      formData.append('telephone', telephone);
+      if (fichierAvatarSelectionne) formData.append('avatar', fichierAvatarSelectionne);
+
+      const bouton = document.getElementById('btnEnregistrer');
+      bouton.disabled = true;
+      try {
+        const response = await fetch('/api/auth/profil', {
+          method: 'PUT',
+          headers: { 'Authorization': `Bearer ${getToken()}` },
+          body: formData
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message);
+
+        profilCharge = { ...profilCharge, nom, prenom, filiere, niveau_etude, telephone, sexe: document.querySelector('input[name="sexe"]:checked').value,
+          photo_profil: data.photo_profil || profilCharge.photo_profil };
+        fichierAvatarSelectionne = null;
+        afficherEntete(profilCharge);
+
+        // Met à jour le nom affiché dans la barre du haut et la sidebar
+        const utilisateur = getUtilisateur();
+        utilisateur.nom = nom;
+        utilisateur.prenom = prenom;
+        utilisateur.photo_profil = profilCharge.photo_profil || null;
+        localStorage.setItem('utilisateur', JSON.stringify(utilisateur));
+        document.querySelector('.topbar')?.remove();
+        initSidebar('profil');
+
+        toast(data.message || 'Profil mis à jour.');
+      } catch (err) {
+        erreurInfo.textContent = err.message;
+        erreurInfo.classList.remove('d-none');
+      } finally {
+        bouton.disabled = false;
+      }
+    });
+
+    document.querySelectorAll('[data-cible]').forEach(bouton => {
+      bouton.addEventListener('click', function () {
+        const champ = document.getElementById(this.dataset.cible);
+        const icone = this.querySelector('i');
+        const visible = champ.type === 'text';
+        champ.type = visible ? 'password' : 'text';
+        icone.classList.toggle('bi-eye', visible);
+        icone.classList.toggle('bi-eye-slash', !visible);
+      });
+    });
+
+    // Indicateur de robustesse du nouveau mot de passe
+    document.getElementById('nouveauMotDePasse').addEventListener('input', (e) => {
+      const v = e.target.value;
+      let score = 0;
+      if (v.length >= 6) score++;
+      if (v.length >= 10) score++;
+      if (/[A-Z]/.test(v) && /[a-z]/.test(v)) score++;
+      if (/\d/.test(v) && /[^A-Za-z0-9]/.test(v)) score++;
+      if (!v) score = 0;
+      const force = document.getElementById('forceMdp');
+      force.className = 'force-mdp mb-1' + (score ? ` force-${score}` : '');
+      document.getElementById('texteForce').textContent = !v ? 'Au moins 6 caractères. Mélangez lettres, chiffres et symboles.'
+        : ['Trop court', 'Faible', 'Moyen', 'Bon', 'Excellent'][score];
+    });
+    document.getElementById('confirmationMotDePasse').addEventListener('input', () => {
+      const diff = document.getElementById('confirmationMotDePasse').value !== document.getElementById('nouveauMotDePasse').value;
+      document.getElementById('erreurConfirmation').classList.toggle('d-none', !diff);
+    });
+
+    document.getElementById('formMotDePasse').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const messageMdp = document.getElementById('messageMdp');
+      const erreurMdp = document.getElementById('erreurMdp');
+      messageMdp.classList.add('d-none');
+      erreurMdp.classList.add('d-none');
+
+      const nouveau = document.getElementById('nouveauMotDePasse').value;
+      const confirmation = document.getElementById('confirmationMotDePasse').value;
+
+      if (nouveau !== confirmation) {
+        erreurMdp.textContent = 'Les nouveaux mots de passe ne correspondent pas.';
+        erreurMdp.classList.remove('d-none');
+        return;
+      }
+
+      try {
+        const data = await apiFetch('/auth/profil/mot-de-passe', {
+          method: 'PUT',
+          body: JSON.stringify({
+            ancien_mot_de_passe: document.getElementById('ancienMotDePasse').value,
+            nouveau_mot_de_passe: nouveau
+          })
+        });
+        toast(data.message || 'Mot de passe modifié.');
+        document.getElementById('formMotDePasse').reset();
+        document.getElementById('forceMdp').className = 'force-mdp mb-1';
+        document.getElementById('texteForce').textContent = 'Au moins 6 caractères. Mélangez lettres, chiffres et symboles.';
+      } catch (err) {
+        erreurMdp.textContent = err.message;
+        erreurMdp.classList.remove('d-none');
+      }
+    });
+
+    async function chargerStatsProfil() {
+      try {
+        const [mesLivres, demandesRecues, demandesEnvoyees] = await Promise.all([
+          apiFetch('/livres/mes-livres'),
+          apiFetch('/demandes/recues'),
+          apiFetch('/demandes/envoyees')
+        ]);
+
+        const nbPretsEffectues = demandesRecues.filter(d => d.statut === 'acceptee' || d.statut === 'retournee').length;
+        const nbEmprunts = demandesEnvoyees.length;
+
+        document.getElementById('zoneStatsProfil').innerHTML = `
+          <div class="col-md-4">
+            <div class="stat-card">
+              <span class="stat-icone"><i class="bi bi-journal-bookmark-fill"></i></span>
+              <div>
+                <p class="stat-valeur mb-0">${mesLivres.length}</p>
+                <p class="stat-label mb-0">Livres publiés</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="stat-card stat-ambre">
+              <span class="stat-icone"><i class="bi bi-hand-thumbs-up-fill"></i></span>
+              <div>
+                <p class="stat-valeur mb-0">${nbPretsEffectues}</p>
+                <p class="stat-label mb-0">Prêts effectués (propriétaire)</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="stat-card stat-neutre">
+              <span class="stat-icone"><i class="bi bi-arrow-repeat"></i></span>
+              <div>
+                <p class="stat-valeur mb-0">${nbEmprunts}</p>
+                <p class="stat-label mb-0">Emprunts réalisés (emprunteur)</p>
+              </div>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    chargerProfil();
+    if (estAdmin) {
+      document.getElementById('zoneStatsProfil').remove();
+      document.getElementById('blocEtudes').remove();
+    } else {
+      chargerStatsProfil();
+    }
+  </script>
+</body>
+</html>

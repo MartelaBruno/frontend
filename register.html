@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0B2D5C">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="/images/favicon.png"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <title>Inscription - IndramBoky</title>
+  <link href="/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script>(function(){if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark");})();</script>
+</head>
+<body class="lg-page lg-compact">
+
+  <main class="lg-carte">
+    <aside class="lg-visuel">
+      <div class="lg-visuel-contenu">
+        <div class="lg-logo"><span class="lg-logo-icone"><img src="/images/emblem-192.png" alt=""></span><span class="lg-logo-nom">IndramBoky</span></div>
+        <h2 class="lg-accroche">Rejoignez IndramBoky</h2>
+        <p class="lg-texte">Créez votre compte étudiant en quelques étapes pour publier, emprunter et partager des livres.</p>
+        <ul class="lg-points"><li><i class="bi bi-book-fill"></i> Accès facile aux livres</li><li><i class="bi bi-people-fill"></i> Échange entre étudiants</li><li><i class="bi bi-arrow-repeat"></i> Suivi simple des prêts</li></ul>
+      </div>
+    </aside>
+
+    <section class="lg-formulaire">
+
+
+
+  <h1 class="lg-titre"><span class="lg-barre"></span>Inscription</h1>
+      <p class="lg-sous-titre">Créez votre compte étudiant IndramBoky</p>
+
+      <div id="messageErreur" class="alert alert-danger d-none lg-alerte" role="alert"></div>
+      <div id="messageSucces" class="alert alert-success d-none lg-alerte" role="alert"></div>
+
+      <form id="formInscription" novalidate>
+          <div class="etape-form-barre" aria-hidden="true"><span></span><span></span><span></span></div>
+
+          <!-- Étape 1 : identité -->
+          <section class="etape-form" data-etape="1">
+            <div class="etape-entete"><span class="etape-icone"><i class="bi bi-person-vcard"></i></span><div><h2>Identité</h2><p>Qui êtes-vous ?</p></div></div>
+            <div class="row g-3">
+              <div class="col-6"><label class="form-label" for="nom">Nom <span class="req">*</span></label><input type="text" class="form-control" id="nom" placeholder="Nom" required></div>
+              <div class="col-6"><label class="form-label" for="prenom">Prénom <span class="req">*</span></label><input type="text" class="form-control" id="prenom" placeholder="Prénom" required></div>
+              <div class="col-12">
+                <label class="form-label">Sexe</label>
+                <div class="choix-sexe" role="radiogroup" aria-label="Sexe">
+                  <input type="radio" name="sexe" id="sexeM" value="M" checked>
+                  <label for="sexeM"><span class="icone-sexe"><i class="bi bi-gender-male"></i></span>Masculin</label>
+                  <input type="radio" name="sexe" id="sexeF" value="F">
+                  <label for="sexeF"><span class="icone-sexe"><i class="bi bi-gender-female"></i></span>Féminin</label>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Étape 2 : études et contact -->
+          <section class="etape-form d-none" data-etape="2">
+            <div class="etape-entete"><span class="etape-icone"><i class="bi bi-mortarboard"></i></span><div><h2>Études et contact</h2><p>Votre parcours à l'université</p></div></div>
+            <div class="row g-3">
+              <div class="col-12"><label class="form-label" for="matricule">Matricule <span class="req">*</span></label><input type="text" class="form-control" id="matricule" placeholder="Votre matricule d'étudiant" required>
+                <div class="form-text">Il doit figurer, avec votre nom, dans la liste officielle des étudiants de l'établissement : c'est ce qui garantit que seuls de vrais étudiants s'inscrivent.</div></div>
+              <div class="col-7"><label class="form-label" for="filiere">Filière</label><input type="text" class="form-control" id="filiere" placeholder="Filière"></div>
+              <div class="col-5"><label class="form-label" for="niveau_etude">Niveau</label>
+                <select class="form-select" id="niveau_etude">
+                  <option value="" disabled>Niveau</option>
+                  <option value="L1">L1</option><option value="L2">L2</option><option value="L3" selected>L3</option><option value="M1">M1</option><option value="M2">M2</option>
+                </select></div>
+              <div class="col-12"><label class="form-label" for="telephone">Téléphone</label><input type="tel" class="form-control" id="telephone" placeholder="034 00 000 00"></div>
+            </div>
+          </section>
+
+          <!-- Étape 3 : compte -->
+          <section class="etape-form d-none" data-etape="3">
+            <div class="etape-entete"><span class="etape-icone"><i class="bi bi-shield-lock"></i></span><div><h2>Compte</h2><p>E-mail et mot de passe</p></div></div>
+            <div class="row g-3">
+              <div class="col-12"><label class="form-label" for="email">E-mail <span class="req">*</span></label><input type="email" class="form-control" id="email" placeholder="vous@exemple.mg" required></div>
+              <div class="col-12"><label class="form-label" for="mot_de_passe">Mot de passe <span class="req">*</span></label>
+                <div class="input-group">
+                  <input type="password" class="form-control" id="mot_de_passe" placeholder="6 caractères minimum" minlength="6" required>
+                  <button class="btn btn-outline-secondary" type="button" id="btnAfficherMdp" tabindex="-1" aria-label="Afficher le mot de passe"><i class="bi bi-eye"></i></button>
+                </div></div>
+              <div class="col-12"><label class="form-label" for="confirmation_mot_de_passe">Confirmer le mot de passe <span class="req">*</span></label>
+                <div class="input-group">
+                  <input type="password" class="form-control" id="confirmation_mot_de_passe" placeholder="Confirmer" minlength="6" required>
+                  <button class="btn btn-outline-secondary" type="button" id="btnAfficherConfirmation" tabindex="-1" aria-label="Afficher la confirmation"><i class="bi bi-eye"></i></button>
+                </div>
+                <div class="form-text text-danger d-none" id="erreurConfirmation">Les mots de passe ne correspondent pas.</div></div>
+            </div>
+          </section>
+
+          <div class="etape-pied">
+            <span class="etape-compteur" id="etapeCompteur">Étape 1 / 3</span>
+            <div class="etape-boutons">
+              <button type="button" class="btn btn-outline-secondary" id="btnPrecedent"><i class="bi bi-chevron-left"></i> Précédent</button>
+              <button type="button" class="btn btn-primary" id="btnSuivant">Suivant <i class="bi bi-chevron-right"></i></button>
+              <button type="submit" class="btn btn-primary d-none" id="btnInscription">Créer mon compte</button>
+            </div>
+          </div>
+        </form>
+
+        <p class="lg-bas">
+          Déjà un compte ? <a href="/login.html">Se connecter</a>
+        </p>
+
+    </section>
+  </main>
+
+  <script src="/js/main.js"></script>
+  <script>
+    function activerToggleMdp(idBouton, idChamp) {
+      document.getElementById(idBouton).addEventListener('click', function () {
+        const champ = document.getElementById(idChamp);
+        const icone = this.querySelector('i');
+        const visible = champ.type === 'text';
+        champ.type = visible ? 'password' : 'text';
+        icone.classList.toggle('bi-eye', visible);
+        icone.classList.toggle('bi-eye-slash', !visible);
+      });
+    }
+    activerToggleMdp('btnAfficherMdp', 'mot_de_passe');
+    activerToggleMdp('btnAfficherConfirmation', 'confirmation_mot_de_passe');
+
+    // --- Inscription en 3 étapes ---
+    let etape = 1;
+    const NB_ETAPES = 3;
+    function afficherEtape(n) {
+      etape = n;
+      document.querySelectorAll('.etape-form').forEach(el => el.classList.toggle('d-none', Number(el.dataset.etape) !== n));
+      document.querySelectorAll('.etape-form-barre span').forEach((el, i) => el.classList.toggle('fait', i < n));
+      document.getElementById('etapeCompteur').textContent = `Étape ${n} / ${NB_ETAPES}`;
+      document.getElementById('btnPrecedent').classList.toggle('invisible', n === 1);
+      document.getElementById('btnSuivant').classList.toggle('d-none', n === NB_ETAPES);
+      document.getElementById('btnInscription').classList.toggle('d-none', n !== NB_ETAPES);
+    }
+    function etapeValide(n) {
+      const champs = document.querySelectorAll(`.etape-form[data-etape="${n}"] input[required], .etape-form[data-etape="${n}"] input[minlength]`);
+      for (const c of champs) {
+        c.classList.remove('is-invalid');
+        if (!c.checkValidity()) { c.classList.add('is-invalid'); c.focus(); return false; }
+      }
+      return true;
+    }
+    document.getElementById('btnSuivant').addEventListener('click', () => { if (etapeValide(etape)) afficherEtape(etape + 1); });
+    document.getElementById('btnPrecedent').addEventListener('click', () => afficherEtape(etape - 1));
+    afficherEtape(1);
+
+    const formInscription = document.getElementById('formInscription');
+    const messageErreur = document.getElementById('messageErreur');
+    const messageSucces = document.getElementById('messageSucces');
+    const btnInscription = document.getElementById('btnInscription');
+
+
+    // Fenêtre de saisie du code à 6 chiffres. Retourne true quand le compte est créé, false si l'étudiant annule.
+    async function demanderCode(email, codeLocal) {
+      const Swal = await chargerSweetAlert();
+      if (!Swal) throw new Error("Impossible d'afficher la fenêtre de vérification. Vérifiez votre connexion Internet.");
+      let aide = codeLocal ? `<p class="small text-muted mt-2 mb-0">Mode local (e-mail non configuré) : votre code est <strong>${codeLocal}</strong></p>` : '';
+      let termine = false;
+      while (!termine) {
+        const reponse = await Swal.fire({
+          icon: 'info',
+          title: 'Vérifiez votre e-mail',
+          html: `<p class="mb-2">Un code à 6 chiffres a été envoyé à<br><strong>${echapper(email)}</strong></p>${aide}`,
+          input: 'text',
+          inputAttributes: { inputmode: 'numeric', maxlength: 6, autocomplete: 'one-time-code', placeholder: '000000', style: 'text-align:center;letter-spacing:.5em;font-size:1.5rem;font-weight:700' },
+          showCancelButton: true,
+          showDenyButton: true,
+          confirmButtonText: 'Valider',
+          denyButtonText: 'Renvoyer le code',
+          cancelButtonText: 'Annuler',
+          confirmButtonColor: '#1D6FE5',
+          denyButtonColor: '#6B7A90',
+          allowOutsideClick: false,
+          showLoaderOnConfirm: true,
+          preConfirm: async (valeur) => {
+            const code = String(valeur || '').trim();
+            if (!/^\d{6}$/.test(code)) { Swal.showValidationMessage('Saisissez les 6 chiffres du code.'); return false; }
+            try {
+              await apiFetch('/auth/inscription/verifier', { method: 'POST', body: JSON.stringify({ email, code }) });
+              return true;
+            } catch (err) { Swal.showValidationMessage(err.message); return false; }
+          }
+        });
+        if (reponse.isConfirmed) return true;
+        if (reponse.isDenied) {
+          try {
+            const r = await apiFetch('/auth/inscription/renvoyer', { method: 'POST', body: JSON.stringify({ email }) });
+            aide = r.code_local ? `<p class="small text-muted mt-2 mb-0">Mode local : votre nouveau code est <strong>${r.code_local}</strong></p>` : '';
+            toast(r.message);
+          } catch (err) { toast(err.message, 'erreur'); }
+          continue;
+        }
+        termine = true; // annulé
+      }
+      return false;
+    }
+
+    formInscription.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (etape < NB_ETAPES) { if (etapeValide(etape)) afficherEtape(etape + 1); return; }
+      if (!etapeValide(NB_ETAPES)) return;
+      messageErreur.classList.add('d-none');
+      messageSucces.classList.add('d-none');
+
+      const motDePasse = document.getElementById('mot_de_passe').value;
+      const confirmation = document.getElementById('confirmation_mot_de_passe').value;
+      const erreurConfirmation = document.getElementById('erreurConfirmation');
+
+      if (motDePasse !== confirmation) {
+        erreurConfirmation.classList.remove('d-none');
+        return;
+      }
+      erreurConfirmation.classList.add('d-none');
+
+      btnInscription.disabled = true;
+      btnInscription.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Création en cours…';
+
+      try {
+        const payload = {
+          nom: document.getElementById('nom').value.trim(),
+          prenom: document.getElementById('prenom').value.trim(),
+          sexe: document.querySelector('input[name="sexe"]:checked').value,
+          matricule: document.getElementById('matricule').value.trim(),
+          email: document.getElementById('email').value.trim(),
+          filiere: document.getElementById('filiere').value.trim(),
+          niveau_etude: document.getElementById('niveau_etude').value,
+          telephone: document.getElementById('telephone').value.trim(),
+          mot_de_passe: document.getElementById('mot_de_passe').value
+        };
+
+        const reponse = await fetch('/api/auth/inscription', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        const envoi = await reponse.json();
+        if (!reponse.ok) throw new Error(envoi.message || 'Erreur inconnue.');
+
+        // Étape de vérification : l'étudiant saisit le code reçu par e-mail
+        const verifie = await demanderCode(payload.email, envoi.code_local);
+        if (!verifie) {
+          btnInscription.disabled = false;
+          btnInscription.textContent = 'Créer mon compte';
+          return;
+        }
+
+        formInscription.reset();
+        await alerteSweet({ icon: 'success', title: 'Compte créé !', text: 'Votre adresse e-mail est confirmée. Vous pouvez maintenant vous connecter.', confirmButtonText: 'Aller à la connexion', timer: 3500, timerProgressBar: true });
+        window.location.href = '/login.html';
+      } catch (err) {
+        messageErreur.textContent = err.message;
+        messageErreur.classList.remove('d-none');
+        btnInscription.disabled = false;
+        btnInscription.textContent = 'Créer mon compte';
+      }
+    });
+  </script>
+</body>
+</html>

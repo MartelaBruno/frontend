@@ -1,0 +1,11 @@
+{
+  "name": "IndramBoky",
+  "short_name": "IndramBoky",
+  "description": "Prêt et partage gratuit de livres universitaires entre étudiants",
+  "start_url": "/dashboard.html",
+  "display": "standalone",
+  "background_color": "#F6F7FB",
+  "theme_color": "#0B2D5C",
+  "lang": "fr",
+  "icons": [{ "src": "/images/icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

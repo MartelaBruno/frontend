@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0B2D5C">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="/images/favicon.png"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <title>Paramètres - IndramBoky</title>
+  <link href="/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script>(function(){if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark");})();</script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <h1 class="h4 mb-3">Paramètres</h1>
+
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header bg-white fw-semibold small text-muted">Apparence</div>
+        <div class="card-body">
+          <div class="reglage">
+            <div><p class="reglage-titre">Thème</p><p class="reglage-aide">Clair ou sombre, enregistré sur cet appareil.</p></div>
+            <div class="choix-theme" id="choixTheme">
+              <button type="button" data-theme-choix="light"><i class="bi bi-sun"></i> Clair</button>
+              <button type="button" data-theme-choix="dark"><i class="bi bi-moon-stars"></i> Sombre</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header bg-white fw-semibold small text-muted">Notifications</div>
+        <div class="card-body" id="zoneNotifications">
+          <div class="squelette squelette-ligne"></div>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header bg-white fw-semibold small text-muted">Compte</div>
+        <div class="card-body">
+          <div class="reglage">
+            <div><p class="reglage-titre">Informations et mot de passe</p><p class="reglage-aide">Modifiez votre profil, vos photos ou votre mot de passe.</p></div>
+            <a href="/profil.html" class="btn btn-outline-primary btn-sm"><i class="bi bi-person-gear"></i> Mon profil</a>
+          </div>
+          <div class="reglage">
+            <div><p class="reglage-titre">Déconnexion</p><p class="reglage-aide">Fermer la session sur cet appareil.</p></div>
+            <button type="button" class="btn btn-outline-danger btn-sm" id="btnDeconnexion"><i class="bi bi-box-arrow-right"></i> Se déconnecter</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script>
+    if (!exigerConnexion()) { /* redirection gérée */ }
+    initSidebar('parametres');
+
+    // --- Thème ---
+    function marquerTheme() {
+      const actuel = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      document.querySelectorAll('[data-theme-choix]').forEach(b => b.classList.toggle('actif', b.dataset.themeChoix === actuel));
+    }
+    document.getElementById('choixTheme').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-theme-choix]');
+      if (!b) return;
+      const actuel = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      if (b.dataset.themeChoix !== actuel) basculerTheme();
+      marquerTheme();
+    });
+    marquerTheme();
+
+    // --- Préférences de notifications (enregistrées sur le compte) ---
+    const zone = document.getElementById('zoneNotifications');
+    async function chargerPreferences() {
+      try {
+        const { types, notifications } = await apiFetch('/notifications/preferences');
+        zone.innerHTML = Object.keys(types).map(t => `
+          <div class="reglage">
+            <div><p class="reglage-titre">${echapper(types[t])}</p></div>
+            <div class="form-check form-switch m-0">
+              <input class="form-check-input" type="checkbox" role="switch" id="pref-${t}" data-type="${t}" ${notifications[t] ? 'checked' : ''} aria-label="${echapper(types[t])}">
+            </div>
+          </div>`).join('');
+      } catch (err) {
+        zone.innerHTML = `<p class="text-muted small mb-2">Impossible de charger vos préférences : ${echapper(err.message)}</p>
+          <button class="btn btn-outline-primary btn-sm" onclick="chargerPreferences()">Réessayer</button>`;
+      }
+    }
+    zone.addEventListener('change', async (e) => {
+      const c = e.target.closest('[data-type]');
+      if (!c) return;
+      try {
+        await apiFetch('/notifications/preferences', { method: 'PUT', body: JSON.stringify({ notifications: { [c.dataset.type]: c.checked } }) });
+        toast('Préférence enregistrée.');
+      } catch (err) {
+        c.checked = !c.checked;
+        toast(err.message, 'erreur');
+      }
+    });
+
+    document.getElementById('btnDeconnexion').addEventListener('click', () => {
+      localStorage.removeItem('token'); localStorage.removeItem('utilisateur'); window.location.href = '/login.html';
+    });
+    chargerPreferences();
+  </script>
+</body>
+</html>

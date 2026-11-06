@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0B2D5C">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="/images/favicon.png"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <title>Tableau de bord - IndramBoky</title>
+  <link href="/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script>(function(){if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark");})();</script>
+</head>
+<body>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <main class="main-content">
+
+      <div class="bandeau-bienvenue mb-4">
+        <h1 class="h4 mb-1" id="texteBienvenue">Bonjour 👋</h1>
+        <p class="mb-0">Voici un aperçu de votre activité sur IndramBoky.</p>
+      </div>
+
+      <div class="espace-onglets" role="tablist" aria-label="Choisir mon espace">
+        <button type="button" class="espace-onglet" role="tab" data-espace="proprietaire" id="ongletProprietaire">
+          <span class="espace-ic"><i class="bi bi-journal-bookmark-fill"></i></span>
+          <span class="espace-txt"><strong>Espace propriétaire</strong><small>Je prête mes livres</small></span>
+          <span class="espace-compte d-none" id="compteProprietaire" title="Demandes à traiter"></span>
+        </button>
+        <button type="button" class="espace-onglet" role="tab" data-espace="emprunteur" id="ongletEmprunteur">
+          <span class="espace-ic"><i class="bi bi-box-arrow-in-down"></i></span>
+          <span class="espace-txt"><strong>Espace emprunteur</strong><small>J'emprunte des livres</small></span>
+          <span class="espace-compte d-none" id="compteEmprunteur" title="Livres à rendre"></span>
+        </button>
+      </div>
+
+      <section class="espace-panneau" id="espaceProprietaire" role="tabpanel" hidden>
+        <div class="row g-3 mb-3" id="statProprietaire"></div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6"><div class="carte-graph"><h2><i class="bi bi-journal-bookmark-fill"></i>Mes livres</h2><div id="graphMesLivres"></div></div></div>
+          <div class="col-md-6"><div class="carte-graph"><h2><i class="bi bi-inbox-fill"></i>Demandes reçues récentes</h2><div id="listeRecues"></div></div></div>
+        </div>
+        <div class="espace-actions">
+          <a href="/mes-livres.html" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>Publier ou gérer mes livres</a>
+        </div>
+      </section>
+
+      <section class="espace-panneau" id="espaceEmprunteur" role="tabpanel" hidden>
+        <div class="row g-3 mb-3" id="statEmprunteur"></div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6"><div class="carte-graph"><h2><i class="bi bi-arrow-left-right"></i>Mes demandes</h2><div id="graphMesDemandes"></div></div></div>
+          <div class="col-md-6"><div class="carte-graph"><h2><i class="bi bi-send-fill"></i>Mes dernières demandes</h2><div id="listeEnvoyees"></div></div></div>
+        </div>
+        <div class="espace-actions">
+          <a href="/catalogue.html" class="btn btn-primary"><i class="bi bi-search me-1"></i>Parcourir le catalogue</a>
+          <a href="/mes-demandes.html" class="btn btn-outline-primary">Voir toutes mes demandes</a>
+        </div>
+      </section>
+
+      <div class="d-flex justify-content-between align-items-center mb-2"><h2 class="h5 mb-0">Derniers livres ajoutés</h2><a href="/catalogue.html" class="small">Voir tout</a></div>
+      <div class="row g-3 mb-4" id="derniersLivres"></div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-12">
+          <a href="/messagerie.html" class="card text-decoration-none h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+              <span class="fs-2"><i class="bi bi-chat-dots text-primary"></i></span>
+              <div>
+                <p class="mb-0 fw-semibold">Messagerie</p>
+                <p class="mb-0 small text-muted">Discutez avec les autres étudiants</p>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <h2 class="h5 mb-3">Activité récente</h2>
+      <div id="messageActivite" class="alert alert-info d-none"></div>
+      <div class="card border-0 shadow-sm">
+        <div class="list-group list-group-flush" id="listeActivite"></div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script>
+    if (!exigerConnexion()) { /* redirection gérée dans exigerConnexion */ }
+    initSidebar('dashboard');
+
+    const utilisateur = getUtilisateur();
+    document.getElementById('texteBienvenue').textContent = `Bonjour ${utilisateur.prenom} 👋`;
+
+    function badgeStatut(statut) {
+      const map = {
+        en_attente: ['bg-warning-subtle', 'text-warning', 'En attente'],
+        acceptee: ['bg-primary-subtle', 'text-primary', 'En cours'],
+        refusee: ['bg-danger-subtle', 'text-danger', 'Refusée'],
+        retournee: ['bg-success-subtle', 'text-success', 'Retournée']
+      };
+      const [bg, txt, label] = map[statut] || ['bg-secondary-subtle', 'text-secondary', statut];
+      return `<span class="badge ${bg} ${txt}">${label}</span>`;
+    }
+
+    // Dans chaque transaction, l'étudiant est soit emprunteur (il demande un livre), soit propriétaire (on lui demande son livre)
+    function pastilleRole(role) {
+      return role === 'proprietaire'
+        ? '<span class="pastille-role proprietaire" title="Ce livre est le vôtre"><i class="bi bi-journal-bookmark"></i> Propriétaire</span>'
+        : '<span class="pastille-role emprunteur" title="Vous empruntez ce livre"><i class="bi bi-box-arrow-in-down"></i> Emprunteur</span>';
+    }
+
+    function afficherEspace(nom, memoriser) {
+      ['proprietaire', 'emprunteur'].forEach(n => {
+        const actif = n === nom;
+        document.getElementById(n === 'proprietaire' ? 'espaceProprietaire' : 'espaceEmprunteur').hidden = !actif;
+        const o = document.getElementById(n === 'proprietaire' ? 'ongletProprietaire' : 'ongletEmprunteur');
+        o.classList.toggle('actif', actif); o.setAttribute('aria-selected', actif ? 'true' : 'false');
+      });
+      if (memoriser) { try { localStorage.setItem('espaceDashboard', nom); } catch (e) {} }
+    }
+    document.querySelectorAll('.espace-onglet').forEach(b => b.addEventListener('click', () => afficherEspace(b.dataset.espace, true)));
+    afficherEspace((function () { try { return localStorage.getItem('espaceDashboard') === 'proprietaire' ? 'proprietaire' : 'emprunteur'; } catch (e) { return 'emprunteur'; } })());
+
+    async function chargerTableauDeBord() {
+      try {
+        const [livresDisponibles, mesLivres, demandesEnvoyees, demandesRecues] = await Promise.all([
+          apiFetch('/livres'),
+          apiFetch('/livres/mes-livres'),
+          apiFetch('/demandes/envoyees'),
+          apiFetch('/demandes/recues')
+        ]);
+
+        const carteStat = (cls, icone, valeur, label, lien) => `
+          <div class="col-md-3 col-6"><a href="${lien}" class="text-decoration-none"><div class="stat-card ${cls}">
+            <span class="stat-icone"><i class="bi ${icone}"></i></span>
+            <div><p class="stat-valeur mb-0">${valeur}</p><p class="stat-label mb-0">${label}</p></div>
+          </div></a></div>`;
+        const nbR = (s) => demandesRecues.filter(d => d.statut === s).length;
+        const nbE = (s) => demandesEnvoyees.filter(d => d.statut === s).length;
+        document.getElementById('statProprietaire').innerHTML =
+          carteStat('', 'bi-journal-bookmark-fill', mesLivres.length, 'Livres que je possède', '/mes-livres.html') +
+          carteStat('stat-ambre', 'bi-hourglass-split', nbR('en_attente'), 'Demandes à traiter', '/mes-livres.html') +
+          carteStat('stat-vert', 'bi-box-arrow-up-right', nbR('acceptee'), 'Livres prêtés en ce moment', '/mes-livres.html') +
+          carteStat('stat-violet', 'bi-check2-circle', nbR('retournee'), 'Livres revenus', '/historique.html');
+        document.getElementById('statEmprunteur').innerHTML =
+          carteStat('', 'bi-send-fill', demandesEnvoyees.length, 'Demandes envoyées', '/mes-demandes.html') +
+          carteStat('stat-ambre', 'bi-hourglass-split', nbE('en_attente'), 'En attente de réponse', '/mes-demandes.html') +
+          carteStat('stat-vert', 'bi-box-arrow-in-down', nbE('acceptee'), 'Livres que j\'ai empruntés', '/mes-demandes.html') +
+          carteStat('stat-violet', 'bi-check2-circle', nbE('retournee'), 'Livres rendus', '/historique.html');
+
+        // pastilles de comptage sur les onglets
+        const aTraiter = nbR('en_attente'), aRendre = nbE('acceptee');
+        const cP = document.getElementById('compteProprietaire'), cE = document.getElementById('compteEmprunteur');
+        if (aTraiter) { cP.textContent = aTraiter; cP.classList.remove('d-none'); }
+        if (aRendre) { cE.textContent = aRendre; cE.classList.remove('d-none'); }
+
+        const dateCourte = (x) => x ? new Date(x).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) : '';
+        const ligneDemande = (titre, sousTitre, statut) => `
+          <div class="espace-ligne"><div class="espace-ligne-txt"><p class="mb-0 fw-semibold small">${echapper(titre)}</p><p class="mb-0 small text-muted">${sousTitre}</p></div>${badgeStatut(statut)}</div>`;
+        document.getElementById('listeRecues').innerHTML = demandesRecues.length
+          ? demandesRecues.slice(0, 4).map(d => ligneDemande(d.titre, `${echapper(d.nom)} ${echapper(d.prenom)}`, d.statut)).join('')
+          : '<p class="text-muted small mb-0">Aucune demande reçue pour le moment.</p>';
+        document.getElementById('listeEnvoyees').innerHTML = demandesEnvoyees.length
+          ? demandesEnvoyees.slice(0, 4).map(d => ligneDemande(d.titre, d.statut === 'acceptee' && d.date_prevue_retour ? `Retour prévu le ${dateCourte(d.date_prevue_retour)}` : `Demandé le ${dateCourte(d.date_demande)}`, d.statut)).join('')
+          : '<p class="text-muted small mb-0">Vous n\'avez encore rien demandé. Parcourez le catalogue !</p>';
+
+        // Choix de l'espace : le dernier utilisé, sinon propriétaire si on a des livres
+        let espace = null;
+        try { espace = localStorage.getItem('espaceDashboard'); } catch (e) {}
+        if (espace !== 'proprietaire' && espace !== 'emprunteur') espace = mesLivres.length ? 'proprietaire' : 'emprunteur';
+        afficherEspace(espace);
+
+        const moi = getUtilisateur();
+        const recents = livresDisponibles.filter(l => !(moi && l.id_proprietaire === moi.id_utilisateur)).slice(0, 4);
+        document.getElementById('derniersLivres').innerHTML = recents.length ? recents.map(l => `
+          <div class="col-md-3 col-6"><a href="/catalogue.html?recherche=${encodeURIComponent(l.titre)}" class="text-decoration-none"><div class="card h-100 card-livre">
+            ${l.image ? `<img src="${echapper(l.image)}" class="card-img-top" alt="" loading="lazy" decoding="async">` : couvertureTexte(l.titre, '')}
+            <div class="card-body py-2"><p class="mb-0 fw-semibold small text-body">${echapper(l.titre)}</p><p class="mb-1 small text-muted">${echapper(l.auteur || '')}</p>
+            ${l.disponibilite === 'disponible' ? '<span class="badge bg-success-subtle text-success">Disponible</span>' : '<span class="badge bg-warning-subtle text-warning">Emprunté</span>'}</div>
+          </div></a></div>`).join('') : '<p class="text-muted small">Aucun livre pour le moment.</p>';
+
+        const nbL = (f) => mesLivres.filter(f).length;
+        donut('graphMesLivres', [
+          { label: 'Disponibles', valeur: nbL(l => l.disponibilite === 'disponible'), classe: 'c1' },
+          { label: 'Prêtés en ce moment', valeur: nbL(l => l.disponibilite !== 'disponible'), classe: 'c2' }
+        ], 'livres');
+        const nbD = (s) => demandesEnvoyees.filter(d => d.statut === s).length;
+        donut('graphMesDemandes', [
+          { label: 'En attente', valeur: nbD('en_attente'), classe: 'c2' },
+          { label: 'Acceptées', valeur: nbD('acceptee'), classe: 'c3' },
+          { label: 'Retournées', valeur: nbD('retournee'), classe: 'c1' },
+          { label: 'Refusées', valeur: nbD('refusee'), classe: 'c6' }
+        ], 'demandes');
+
+        const activite = [
+          ...demandesEnvoyees.slice(0, 3).map(d => ({
+            role: 'emprunteur',
+            texte: `Vous avez demandé « ${echapper(d.titre)} »`,
+            statut: d.statut,
+            date: d.date_demande
+          })),
+          ...demandesRecues.slice(0, 3).map(d => ({
+            role: 'proprietaire',
+            texte: `${echapper(d.nom)} ${echapper(d.prenom)} a demandé « ${echapper(d.titre)} »`,
+            statut: d.statut,
+            date: d.date_demande
+          }))
+        ].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 5);
+
+        if (activite.length === 0) {
+          document.getElementById('messageActivite').textContent = 'Aucune activité pour le moment. Publiez ou empruntez un livre pour commencer !';
+          document.getElementById('messageActivite').classList.remove('d-none');
+        } else {
+          document.getElementById('listeActivite').innerHTML = activite.map(a => `
+            <div class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <span class="small d-flex align-items-center gap-2 flex-wrap">${pastilleRole(a.role)}${a.texte}</span>
+              ${badgeStatut(a.statut)}
+            </div>
+          `).join('');
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    chargerTableauDeBord();
+  </script>
+</body>
+</html>

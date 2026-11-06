@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0B2D5C">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="/images/favicon.png"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <title>Mes demandes - IndramBoky</title>
+  <link href="/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script>(function(){if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark");})();</script>
+</head>
+<body>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <main class="main-content">
+
+    <h1 class="h4 mb-3">Demandes de prêt</h1>
+    <ul class="nav nav-tabs mb-3" id="ongletsDemandes">
+      <li class="nav-item"><button type="button" class="nav-link active" data-o="en_attente">En cours <span class="pastille" id="n-en_attente">0</span></button></li>
+      <li class="nav-item"><button type="button" class="nav-link" data-o="acceptee">Acceptées <span class="pastille" id="n-acceptee">0</span></button></li>
+      <li class="nav-item"><button type="button" class="nav-link" data-o="refusee">Refusées <span class="pastille" id="n-refusee">0</span></button></li>
+    </ul>
+    <div class="card border-0 shadow-sm"><div class="table-responsive">
+      <table class="table table-livres cacher-mobile-1 cacher-mobile-4 align-middle mb-0">
+        <thead><tr><th>#</th><th>Livre</th><th>Propriétaire</th><th>Date demande</th><th>Statut</th><th>Actions</th></tr></thead>
+        <tbody id="listeDemandes"></tbody>
+      </table></div>
+      <div class="pagination-barre" id="paginationDemandes"></div>
+    </div>
+
+    </main>
+  </div>
+
+  <script src="/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="/js/main.js"></script>
+  <script>
+    if (!exigerConnexion()) { /* redirection gérée */ }
+    initSidebar('mes-demandes');
+
+    const dateFormat = (d) => d ? new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
+
+    function badgeStatut(statut) {
+      const map = {
+        en_attente: ['bg-warning-subtle', 'text-warning', 'En attente', 'bi-hourglass-split'],
+        acceptee: ['bg-primary-subtle', 'text-primary', 'En cours', 'bi-book-half'],
+        refusee: ['bg-danger-subtle', 'text-danger', 'Refusée', 'bi-x-circle'],
+        retournee: ['bg-success-subtle', 'text-success', 'Retournée', 'bi-check2-circle']
+      };
+      const [bg, txt, label, icone] = map[statut] || ['bg-secondary-subtle', 'text-secondary', statut, 'bi-question-circle'];
+      return `<span class="badge ${bg} ${txt}"><i class="bi ${icone}"></i> ${echapper(label)}</span>`;
+    }
+
+    // Échéance lisible : « À rendre demain », « En retard de 3 jours », « Rendu le … »
+    function echeance(d) {
+      if (d.statut === 'retournee') return d.date_reelle_retour ? `<span class="echeance ok"><i class="bi bi-check2-circle"></i> Rendu le ${dateHeure(d.date_reelle_retour)}</span>` : '';
+      if (!d.date_prevue_retour) return '';
+      if (d.statut !== 'acceptee') return `<span class="echeance"><i class="bi bi-calendar-event"></i> Retour souhaité le ${dateFormat(d.date_prevue_retour)}</span>`;
+      const jours = Math.round((new Date(d.date_prevue_retour).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86400000);
+      if (jours < 0) return `<span class="echeance retard"><i class="bi bi-exclamation-triangle-fill"></i> En retard de ${-jours} jour${-jours > 1 ? 's' : ''} (à rendre le ${dateFormat(d.date_prevue_retour)})</span>`;
+      if (jours === 0) return `<span class="echeance proche"><i class="bi bi-alarm"></i> À rendre aujourd'hui</span>`;
+      if (jours === 1) return `<span class="echeance proche"><i class="bi bi-alarm"></i> À rendre demain</span>`;
+      return `<span class="echeance"><i class="bi bi-calendar-event"></i> À rendre le ${dateFormat(d.date_prevue_retour)} (dans ${jours} jours)</span>`;
+    }
+
+    const PAR_PAGE = 6;
+    let toutes = [], onglet = 'en_attente', page = 1;
+    const groupe = (d) => d.statut === 'refusee' ? 'refusee' : (d.statut === 'en_attente' ? 'en_attente' : 'acceptee');
+
+    function ligneDemande(d, i) {
+      const contact = `<a class="btn btn-sm btn-outline-primary" href="/messagerie.html?contact=${d.id_proprietaire || ''}&nom=${encodeURIComponent(d.nom_proprietaire || '')}&prenom=${encodeURIComponent(d.prenom_proprietaire || '')}"><i class="bi bi-chat-dots"></i> Contacter</a>`;
+      const action = d.statut === 'en_attente'
+        ? `<button type="button" class="btn btn-sm btn-outline-danger btn-annuler" data-id="${d.id_demande}"><i class="bi bi-x-lg"></i> Annuler</button>`
+        : d.statut === 'acceptee' ? contact
+        : `<a class="btn btn-sm btn-outline-primary" href="/catalogue.html?recherche=${encodeURIComponent(d.titre)}"><i class="bi bi-eye"></i> Voir</a>`;
+      return `<tr>
+        <td class="col-num">${i}</td>
+        <td><div class="cellule-livre">${miniCouv(d.image, d.titre)}<div><div class="fw-semibold">${echapper(d.titre)}</div><div class="small">${echeance(d)}</div></div></div></td>
+        <td>${echapper(d.nom_proprietaire || '')} ${echapper(d.prenom_proprietaire || '')}</td>
+        <td class="text-nowrap">${dateFormat(d.date_demande)}</td>
+        <td>${badgeStatut(d.statut)}</td>
+        <td class="text-nowrap">${action}</td></tr>`;
+    }
+
+    function afficher() {
+      ['en_attente', 'acceptee', 'refusee'].forEach(g => document.getElementById('n-' + g).textContent = toutes.filter(d => groupe(d) === g).length);
+      const liste = toutes.filter(d => groupe(d) === onglet);
+      const pages = Math.max(1, Math.ceil(liste.length / PAR_PAGE));
+      if (page > pages) page = pages;
+      const debut = (page - 1) * PAR_PAGE;
+      const corps = document.getElementById('listeDemandes');
+      if (toutes.length === 0) {
+        corps.innerHTML = `<tr><td colspan="6"><div class="etat-vide-bloc"><i class="bi bi-arrow-left-right"></i>
+          <p class="fw-semibold mb-1">Aucune demande pour l'instant</p>
+          <p class="small text-muted mb-3">Trouvez un livre dans le catalogue et demandez-le à son propriétaire.</p>
+          <a href="/catalogue.html" class="btn btn-primary btn-sm">Parcourir le catalogue</a></div></td></tr>`;
+      } else if (liste.length === 0) {
+        corps.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">Aucune demande dans cette catégorie.</td></tr>`;
+      } else {
+        corps.innerHTML = liste.slice(debut, debut + PAR_PAGE).map((d, k) => ligneDemande(d, debut + k + 1)).join('');
+        corps.querySelectorAll('.btn-annuler').forEach(b => b.addEventListener('click', () => annulerDemande(b.dataset.id)));
+      }
+      let pag = '';
+      if (pages > 1) {
+        pag = `<button class="page-btn" data-p="${page - 1}" ${page === 1 ? 'disabled' : ''}>‹</button>`;
+        for (let p = 1; p <= pages; p++) pag += `<button class="page-btn ${p === page ? 'actif' : ''}" data-p="${p}">${p}</button>`;
+        pag += `<button class="page-btn" data-p="${page + 1}" ${page === pages ? 'disabled' : ''}>›</button>`;
+      }
+      const zone = document.getElementById('paginationDemandes');
+      zone.innerHTML = pag;
+      zone.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => { page = parseInt(b.dataset.p, 10); afficher(); }));
+    }
+
+    document.getElementById('ongletsDemandes').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-o]');
+      if (!b) return;
+      onglet = b.dataset.o; page = 1;
+      document.querySelectorAll('#ongletsDemandes .nav-link').forEach(x => x.classList.toggle('active', x === b));
+      afficher();
+    });
+
+    async function annulerDemande(id) {
+      if (!(await confirmer({ titre: 'Annuler cette demande ?', message: 'Le propriétaire sera prévenu que vous n\'êtes plus intéressé(e).', texteOk: 'Annuler la demande', danger: true }))) return;
+      try { await apiFetch(`/demandes/${id}`, { method: 'DELETE' }); toast('Demande annulée.'); }
+      catch (err) { toast(err.message, 'erreur'); }
+      chargerDemandes();
+    }
+
+    async function chargerDemandes() {
+      try {
+        toutes = await apiFetch('/demandes/envoyees');
+        afficher();
+      } catch (err) {
+        document.getElementById('listeDemandes').innerHTML = `<tr><td colspan="6"><div class="etat-vide-bloc"><i class="bi bi-wifi-off"></i><p class="fw-semibold mb-1">Chargement impossible</p>
+          <p class="small text-muted mb-3">${echapper(err.message)}</p><button class="btn btn-outline-primary btn-sm" onclick="chargerDemandes()">Réessayer</button></div></td></tr>`;
+      }
+    }
+
+    chargerDemandes();
+  </script>
+</body>
+</html>

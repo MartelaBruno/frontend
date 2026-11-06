@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0B2D5C">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="/images/favicon.png"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <title>Administration - IndramBoky</title>
+  <link href="/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script>(function(){if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark");})();</script>
+</head>
+<body>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <main class="main-content">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+      <div>
+        <h1 class="h4 mb-1" id="titreVue">Administration</h1>
+        <p class="text-muted small mb-0" id="sousTitreVue">Suivi des comptes, des livres et des prêts de la plateforme.</p>
+      </div>
+      <button type="button" class="btn btn-outline-secondary btn-sm" id="btnActualiser"><i class="bi bi-arrow-clockwise me-1"></i>Actualiser</button>
+    </div>
+
+    <div class="row g-3 mb-4" id="zoneStatistiques"></div>
+
+    <div class="row g-3 mb-4" id="zoneGraphiques">
+      <div class="col-lg-4 col-md-6"><div class="carte-graph"><h2><i class="bi bi-pie-chart-fill"></i>Statut des demandes</h2><div id="graphStatuts"></div></div></div>
+      <div class="col-lg-4 col-md-6"><div class="carte-graph"><h2><i class="bi bi-tags-fill"></i>Livres par catégorie</h2><div id="graphCategories"></div></div></div>
+      <div class="col-lg-4 col-md-12"><div class="carte-graph"><h2><i class="bi bi-bar-chart-fill"></i>Demandes par mois</h2><div id="graphMois"></div></div></div>
+      <div class="col-12"><div class="carte-graph"><h2><i class="bi bi-diagram-3-fill"></i>Parcours d'un prêt</h2><div id="graphParcours" class="parcours"></div></div></div>
+    </div>
+
+    <a href="/admin.html?vue=signalements" class="alert alert-danger d-none d-flex align-items-center gap-2 text-decoration-none" id="alerteSignalements"><i class="bi bi-flag-fill"></i><span><strong>0 message signalé</strong> à examiner. Cliquez pour voir.</span></a>
+
+    <section class="mb-4 d-none" id="zoneRetards" aria-label="Prêts en retard">
+      <div class="carte-graph">
+        <h2><i class="bi bi-exclamation-triangle-fill text-danger"></i>Prêts en retard <span class="badge bg-danger-subtle text-danger ms-1" id="nbRetardsListe">0</span></h2>
+        <div id="listeRetards"></div>
+      </div>
+    </section>
+
+    <ul class="nav nav-tabs mb-3 d-none">
+      <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#ongletUtilisateurs"><i class="bi bi-people me-1"></i>Comptes étudiants <span class="badge rounded-pill bg-secondary-subtle text-secondary ms-1" id="cptUtilisateurs">0</span></button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#ongletLivres"><i class="bi bi-journal-bookmark me-1"></i>Livres <span class="badge rounded-pill bg-secondary-subtle text-secondary ms-1" id="cptLivres">0</span></button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#ongletHistorique"><i class="bi bi-clock-history me-1"></i>Historique des prêts <span class="badge rounded-pill bg-secondary-subtle text-secondary ms-1" id="cptHisto">0</span></button></li>
+    </ul>
+
+    <div class="tab-content" id="zoneVues">
+
+      <div class="tab-pane fade show active" id="ongletUtilisateurs">
+        <div class="utl-filtres" id="filtresUtilisateurs" role="tablist" aria-label="Filtrer les comptes">
+          <button type="button" class="utl-filtre active" data-filtre="">Tous ( <span id="nbTous">0</span> )</button>
+          <button type="button" class="utl-filtre" data-filtre="actif">Actifs ( <span id="nbActifs">0</span> )</button>
+          <button type="button" class="utl-filtre" data-filtre="suspendu">Suspendus ( <span id="nbSuspendus">0</span> )</button>
+        </div>
+        <div class="utl-recherche">
+          <i class="bi bi-search"></i>
+          <input type="text" id="champRecherche" placeholder="Rechercher un étudiant, un matricule ou une filière">
+        </div>
+        <div class="utl-grille" id="grilleUtilisateurs"></div>
+      </div>
+
+      <div class="tab-pane fade" id="ongletLivres">
+        <div class="row g-2 mb-3">
+          <div class="col-md-8"><input type="text" class="form-control" id="champRechercheLivre" placeholder="Rechercher un livre, un auteur, un propriétaire ou un emprunteur"></div>
+          <div class="col-md-4">
+            <select class="form-select" id="filtreDispoLivre">
+              <option value="">Tous les livres</option>
+              <option value="disponible">Disponibles</option>
+              <option value="emprunte">Empruntés</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-responsive rounded-3 border">
+          <table class="table table-hover bg-white align-middle mb-0">
+            <thead><tr><th>Livre</th><th>Propriétaire</th><th>Emprunteur actuel</th><th>État</th><th>Disponibilité</th><th class="text-end">Action</th></tr></thead>
+            <tbody id="corpsTableLivres"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-pane fade" id="ongletAdmins">
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+          <p class="text-muted small mb-0 flex-grow-1"><strong>Administrateur</strong> : gère les matricules, les étudiants, les livres et les signalements. <strong>Scolarité</strong> : peut seulement importer les listes d'inscrits/réinscrits (par département et année). Réservez ces comptes au personnel.</p>
+          <button type="button" class="btn btn-primary" id="btnNouvelAdmin"><i class="bi bi-plus-lg me-1"></i>Ajouter un compte</button>
+        </div>
+        <div id="listeAdmins"></div>
+      </div>
+
+      <div class="tab-pane fade" id="ongletMatricules">
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+          <p class="text-muted small mb-0 flex-grow-1">Seuls les étudiants figurant dans cette liste peuvent créer un compte : cela évite les faux comptes et les personnes extérieures à l'établissement.</p>
+          <button type="button" class="btn btn-primary" id="btnOuvrirFormMatricules" aria-expanded="false" aria-controls="carteFormMatricules"><i class="bi bi-plus-lg me-1"></i>Ajouter des matricules</button>
+        </div>
+        <div class="carte-graph mb-3 d-none" id="carteFormMatricules">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="mb-0"><i class="bi bi-patch-check-fill text-primary"></i>Ajouter des matricules</h2>
+            <button type="button" class="btn-close" id="btnFermerFormMatricules" aria-label="Fermer"></button>
+          </div>
+          <p class="text-muted small mb-2">Collez la liste des étudiants de l'établissement (un par ligne : <code>matricule:Nom Prénom</code>). Dès que la liste contient au moins un matricule, <strong>seuls les étudiants dont le matricule ET le nom correspondent</strong> peuvent créer un compte. Sans nom, seul le matricule est vérifié.</p>
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <label class="btn btn-outline-primary btn-sm mb-0" for="fichierMatricules"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Importer un fichier CSV</label>
+            <input type="file" id="fichierMatricules" class="visually-hidden" accept=".csv,.txt,text/csv,text/plain">
+            <small class="text-muted">Liste envoyée par la scolarité (Excel → « Enregistrer sous » → CSV). Colonnes : matricule ; nom prénom.</small>
+          </div>
+          <textarea class="form-control mb-2" id="champListeMatricules" rows="5" placeholder="000F:Anarana feno"></textarea>
+          <div class="small text-muted mb-2 d-none" id="infoImport"></div>
+          <div class="d-flex justify-content-end"><button type="button" class="btn btn-primary" id="btnAjouterMatricules"><i class="bi bi-plus-lg me-1"></i>Ajouter à la liste</button></div>
+        </div>
+        <div class="carte-graph mb-3">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h2 class="mb-0"><i class="bi bi-calendar-check text-primary"></i>Nouvelle année : fin des comptes</h2>
+            <button type="button" class="btn btn-outline-primary btn-sm" id="btnFinAnnee" aria-expanded="false" aria-controls="blocFinAnnee">Voir les étudiants absents de la liste</button>
+          </div>
+          <p class="text-muted small mb-0 mt-1">Après l'import des réinscrits, trouvez les comptes dont le matricule n'est plus dans la liste de l'année. Vous pouvez les suspendre (réversible). Ceux qui ont encore un livre en prêt ne peuvent pas être suspendus.</p>
+          <div class="d-none mt-3" id="blocFinAnnee">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+              <label class="small mb-0" for="selAnneeFin">Année universitaire de la liste :</label>
+              <select id="selAnneeFin" class="form-select form-select-sm w-auto" style="min-width:8.5rem"></select>
+              <span class="small text-muted" id="infoFinAnnee"></span>
+            </div>
+            <div id="listeFinAnnee"></div>
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-2 d-none" id="actionsFinAnnee">
+              <label class="small mb-0"><input type="checkbox" id="toutFinAnnee" class="form-check-input me-1">Tout sélectionner (hors prêts en cours)</label>
+              <button type="button" class="btn btn-danger btn-sm" id="btnSuspendreFin"><i class="bi bi-pause-circle me-1"></i>Suspendre la sélection</button>
+            </div>
+          </div>
+        </div>
+        <div class="alert alert-warning small d-none" id="infoListeVide"><i class="bi bi-lock me-1"></i>La liste est vide : <strong>personne ne peut encore s'inscrire</strong>. Ajoutez les matricules des étudiants de l'établissement pour ouvrir les inscriptions.</div>
+        <div class="utl-recherche"><i class="bi bi-search"></i><input type="text" id="champRechercheMatricule" placeholder="Rechercher un matricule ou un nom"></div>
+        <div id="listeMatricules"></div>
+      </div>
+
+      <div class="tab-pane fade" id="ongletSignalements">
+        <div class="utl-filtres" role="tablist" aria-label="Filtrer les signalements">
+          <button type="button" class="utl-filtre active" data-sfiltre="ouvert">À traiter ( <span id="nbSigOuverts">0</span> )</button>
+          <button type="button" class="utl-filtre" data-sfiltre="traite">Traités ( <span id="nbSigTraites">0</span> )</button>
+        </div>
+        <p class="text-muted small">Vous ne voyez que les messages <strong>signalés</strong> par un étudiant, avec les derniers échanges autour. Les autres conversations restent privées.</p>
+        <div id="listeSignalements"></div>
+      </div>
+
+      <div class="tab-pane fade" id="ongletHistorique">
+        <div class="row g-2 mb-3">
+          <div class="col-md-8"><input type="text" class="form-control" id="champRechercheHisto" placeholder="Rechercher un livre ou une personne"></div>
+          <div class="col-md-4">
+            <select class="form-select" id="filtreStatutDemande">
+              <option value="">Tous les statuts</option>
+              <option value="en_attente">En attente</option>
+              <option value="acceptee">En cours</option>
+              <option value="retard">En retard</option>
+              <option value="retournee">Retournées</option>
+              <option value="refusee">Refusées</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-responsive rounded-3 border">
+          <table class="table table-hover bg-white align-middle mb-0">
+            <thead><tr><th>Livre</th><th>Emprunteur</th><th>Propriétaire</th><th>Demande</th><th>Échéance / retour</th><th>Statut</th></tr></thead>
+            <tbody id="corpsTableHistorique"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    </main>
+  </div>
+
+  <div class="modal fade" id="modalFiche" tabindex="-1" aria-labelledby="titreFiche" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+      <div class="modal-content utl-fiche">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="titreFiche">Fiche de l'étudiant</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <div class="modal-body" id="corpsFiche"></div>
+        <div class="modal-footer" id="piedFiche"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="/js/main.js"></script>
+  <script>
+    if (!exigerConnexion('admin')) { /* redirection gérée */ }
+    const utilisateurCourant = getUtilisateur() || {};
+    // Une seule page, plusieurs vues choisies depuis le menu : ?vue=utilisateurs | livres | historique
+    const VUES = {
+      dashboard: { titre: 'Tableau de bord', sous: "Vue d'ensemble des comptes, des livres et des prêts de la plateforme.", onglet: null },
+      utilisateurs: { titre: 'Utilisateurs', sous: 'Consultez les comptes étudiants, suspendez-les ou ouvrez leur fiche.', onglet: 'ongletUtilisateurs' },
+      livres: { titre: 'Livres', sous: 'Tous les livres publiés sur la plateforme et leur disponibilité.', onglet: 'ongletLivres' },
+      matricules: { titre: 'Matricules autorisés', sous: "La liste des étudiants qui ont le droit de créer un compte.", onglet: 'ongletMatricules' },
+      administrateurs: { titre: 'Administrateurs', sous: 'Comptes du personnel : administrateurs (bibliothèque) et scolarité.', onglet: 'ongletAdmins' },
+      signalements: { titre: 'Messages signalés', sous: 'Les messages que des étudiants ont signalés comme inappropriés.', onglet: 'ongletSignalements' },
+      historique: { titre: 'Historique des transactions', sous: 'Toutes les demandes et tous les prêts, avec leur statut.', onglet: 'ongletHistorique' }
+    };
+    const vueDemandee = new URLSearchParams(location.search).get('vue');
+    const vue = VUES[vueDemandee] ? vueDemandee : 'dashboard';
+    initSidebar(vue);
+    document.getElementById('titreVue').textContent = VUES[vue].titre;
+    document.getElementById('sousTitreVue').textContent = VUES[vue].sous;
+    document.title = VUES[vue].titre + ' - IndramBoky Admin';
+    const surTableauDeBord = vue === 'dashboard';
+    document.getElementById('zoneStatistiques').classList.toggle('d-none', !surTableauDeBord);
+    document.getElementById('zoneGraphiques').classList.toggle('d-none', !surTableauDeBord);
+    document.getElementById('zoneRetards').classList.toggle('d-none', !surTableauDeBord);
+    document.getElementById('zoneVues').classList.toggle('d-none', surTableauDeBord);
+    document.querySelectorAll('#zoneVues .tab-pane').forEach(p => p.classList.toggle('show', p.id === VUES[vue].onglet));
+    document.querySelectorAll('#zoneVues .tab-pane').forEach(p => p.classList.toggle('active', p.id === VUES[vue].onglet));
+    const compter = (id, n) => { document.getElementById(id).textContent = n; };
+
+    const e = echapper;
+    const dateFr = (d) => d ? new Date(d).toLocaleDateString('fr-FR') : '-';
+    const ligneVide = (n, texte) => `<tr><td colspan="${n}" class="text-center text-muted py-4"><i class="bi bi-inbox me-1"></i>${texte}</td></tr>`;
+    const enRetardDemande = (h) => h.statut === 'acceptee' && h.date_prevue_retour && new Date(h.date_prevue_retour) < new Date(new Date().toDateString());
+    const initiales = (p, n) => ((p || '?')[0] + (n || '?')[0]).toUpperCase();
+    const pastilleInitiales = (p, n) => `<span class="badge rounded-pill bg-success-subtle text-success me-2" style="min-width:34px">${e(initiales(p, n))}</span>`;
+
+    function carteStat(icone, valeur, label, classe = '') {
+      return `<div class="col-lg-2 col-md-4 col-6"><div class="stat-card ${classe}">
+        <span class="stat-icone"><i class="bi ${icone}"></i></span>
+        <div><p class="stat-valeur mb-0">${valeur}</p><p class="stat-label mb-0">${label}</p></div></div></div>`;
+    }
+
+    /* ---------- Prêts en retard ---------- */
+    async function chargerRetards() {
+      try {
+        const retards = await apiFetch('/admin/retards');
+        document.getElementById('nbRetardsListe').textContent = retards.length;
+        const zone = document.getElementById('listeRetards');
+        if (!retards.length) {
+          zone.innerHTML = '<p class="text-muted small mb-0"><i class="bi bi-check-circle text-success me-1"></i>Aucun prêt en retard pour le moment.</p>';
+          return;
+        }
+        zone.innerHTML = retards.map(r => {
+          const jours = Number(r.jours_retard) || 0;
+          const grave = jours >= 7;
+          const action = r.actif
+            ? `<button type="button" class="btn btn-sm btn-outline-danger" data-suspendre="${r.id_emprunteur}"><i class="bi bi-person-slash me-1"></i>Suspendre</button>`
+            : `<span class="utl-pastille suspendu">Suspendu${r.suspendu_jusqu_au ? ' jusqu\'au ' + e(new Date(r.suspendu_jusqu_au).toLocaleDateString('fr-FR')) : ''}</span>`;
+          return `<div class="retard-ligne ${grave ? 'grave' : ''}">
+            <div class="retard-infos">
+              <strong>${e(r.nom)} ${e(r.prenom)}</strong>
+              <span class="retard-livre">« ${e(r.titre)} » · prêté par ${e(r.nom_proprietaire)} ${e(r.prenom_proprietaire)}</span>
+              <small class="text-muted">${e(r.email)}${r.telephone ? ' · ' + e(r.telephone) : ''}</small>
+            </div>
+            <span class="retard-duree">${jours} jour${jours > 1 ? 's' : ''} de retard${grave ? ' · plus d\'une semaine' : ''}</span>
+            <div class="retard-action">${action}</div>
+          </div>`;
+        }).join('');
+      } catch (err) { console.error(err); }
+    }
+    document.getElementById('listeRetards').addEventListener('click', (ev) => {
+      const b = ev.target.closest('[data-suspendre]');
+      if (b) basculerCompte(b.dataset.suspendre);
+    });
+
+    async function chargerStatistiques() {
+      try {
+        const s = await apiFetch('/admin/statistiques');
+        document.getElementById('zoneStatistiques').innerHTML =
+          carteStat('bi-people-fill', s.nb_etudiants, 'Étudiants') +
+          carteStat('bi-journal-bookmark-fill', s.nb_livres, `Livres (${s.nb_disponibles ?? 0} dispo.)`) +
+          carteStat('bi-arrow-left-right', s.nb_prets_en_cours, 'Prêts en cours', 'stat-ambre') +
+          carteStat('bi-hourglass-split', s.nb_en_attente || 0, 'Demandes en attente', 'stat-neutre') +
+          carteStat('bi-exclamation-triangle-fill', s.nb_retards || 0, 'Retards', 'stat-danger') +
+          carteStat('bi-person-slash', s.nb_suspendus || 0, 'Comptes suspendus', 'stat-neutre');
+      } catch (err) { console.error(err); }
+    }
+
+    /* ---------- Graphiques (SVG, sans bibliothèque externe) ---------- */
+    function barresMois(idZone, serie) {
+      const zone = document.getElementById(idZone);
+      const max = Math.max(1, ...serie.map(m => m.valeur));
+      const L = 300, H = 170, base = 140, haut = 100, largeur = 32, pas = L / serie.length;
+      const barres = serie.map((m, i) => {
+        const h = Math.round((m.valeur / max) * haut), x = i * pas + (pas - largeur) / 2;
+        return `<rect class="barre" x="${x}" y="${base - h}" width="${largeur}" height="${h}" rx="5"><title>${e(m.label)} : ${m.valeur}</title></rect>
+          <text class="valeur" x="${x + largeur / 2}" y="${base - h - 6}">${m.valeur}</text>
+          <text x="${x + largeur / 2}" y="${base + 16}">${e(m.label)}</text>`;
+      }).join('');
+      zone.innerHTML = `<svg class="barres" viewBox="0 0 ${L} ${H}" role="img" aria-label="Demandes par mois"><line class="axe" x1="0" y1="${base}" x2="${L}" y2="${base}"/>${barres}</svg>`;
+    }
+
+    function dessinerGraphiques() {
+      // Statuts des demandes
+      const nb = (f) => historique.filter(f).length;
+      const retard = nb(enRetardDemande);
+      donut('graphStatuts', [
+        { label: 'En attente', valeur: nb(h => h.statut === 'en_attente'), classe: 'c2' },
+        { label: 'En cours', valeur: nb(h => h.statut === 'acceptee') - retard, classe: 'c3' },
+        { label: 'En retard', valeur: retard, classe: 'c4' },
+        { label: 'Retournées', valeur: nb(h => h.statut === 'retournee'), classe: 'c1' },
+        { label: 'Refusées', valeur: nb(h => h.statut === 'refusee'), classe: 'c6' }
+      ], 'demandes');
+
+      // Livres par catégorie (les 5 plus fournies, le reste regroupé)
+      const parCat = {};
+      livres.forEach(l => { const c = l.nom_categorie || 'Sans catégorie'; parCat[c] = (parCat[c] || 0) + 1; });
+      const tri = Object.entries(parCat).sort((a, b) => b[1] - a[1]);
+      const classes = ['c1', 'c2', 'c3', 'c5', 'c4'];
+      const donneesCat = tri.slice(0, 5).map(([label, valeur], i) => ({ label, valeur, classe: classes[i] }));
+      const autres = tri.slice(5).reduce((a, [, v]) => a + v, 0);
+      if (autres) donneesCat.push({ label: 'Autres', valeur: autres, classe: 'c6' });
+      donut('graphCategories', donneesCat, 'livres');
+
+      // Demandes des 6 derniers mois
+      const mois = [], maintenant = new Date();
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(maintenant.getFullYear(), maintenant.getMonth() - i, 1);
+        mois.push({ cle: d.getFullYear() * 12 + d.getMonth(), label: d.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', ''), valeur: 0 });
+      }
+      historique.forEach(h => {
+        const d = new Date(h.date_demande), cle = d.getFullYear() * 12 + d.getMonth();
+        const m = mois.find(x => x.cle === cle); if (m) m.valeur++;
+      });
+      barresMois('graphMois', mois);
+
+      // Parcours d'un prêt
+      const etape = (icone, n, l, classe = '') => `<div class="etape ${classe}"><i class="bi ${icone}"></i><div class="n">${n}</div><div class="l">${l}</div></div>`;
+      const fl = '<div class="fleche"><i class="bi bi-arrow-right"></i></div>';
+      document.getElementById('graphParcours').innerHTML =
+        etape('bi-send', historique.length, 'Demandes envoyées') + fl +
+        etape('bi-hourglass-split', nb(h => h.statut === 'en_attente'), 'En attente du propriétaire', 'ambre') + fl +
+        etape('bi-check2-circle', nb(h => h.statut === 'acceptee'), 'Acceptées (livre prêté)') + fl +
+        etape('bi-arrow-return-left', nb(h => h.statut === 'retournee'), 'Livres retournés') +
+        etape('bi-x-circle', nb(h => h.statut === 'refusee'), 'Refusées', 'rouge');
+    }
+
+    /* ---------- Comptes ---------- */
+    let utilisateurs = [];
+    let filtreCompte = '';
+
+    const pastilleStatut = (u) => u.actif
+      ? '<span class="utl-pastille actif">Actif</span>'
+      : '<span class="utl-statut"><span class="utl-pastille suspendu">Suspendu</span>' + (u.suspendu_jusqu_au ? `<small class="utl-fin-suspension">jusqu'au ${e(new Date(u.suspendu_jusqu_au).toLocaleDateString('fr-FR'))}</small>` : '') + '</span>';
+
+    function carteUtilisateur(u) {
+      const statut = pastilleStatut(u);
+      return `<article class="utl-carte">
+        <div class="utl-carte-haut">${avatarHtml(u, 'utl-avatar')}${statut}</div>
+        <h3 class="utl-nom">${e(u.nom)} ${e(u.prenom)}</h3>
+        <p class="utl-ligne"><i class="bi bi-envelope"></i>${e(u.email)}</p>
+        <p class="utl-ligne"><i class="bi bi-telephone"></i>${e(u.telephone || 'Non renseigné')}</p>
+        <p class="utl-ligne"><i class="bi bi-mortarboard"></i>${e(u.filiere || '-')}${u.niveau_etude ? ` · ${e(u.niveau_etude)}` : ''}</p>
+        <p class="utl-mini"><span><strong>${u.nb_livres}</strong> livre(s)</span><span><strong>${u.nb_emprunts_en_cours || 0}</strong> emprunt(s) en cours</span></p>
+        <button type="button" class="utl-voir btn-fiche" data-id="${u.id_utilisateur}"><i class="bi bi-person-vcard"></i> Voir la fiche</button>
+      </article>`;
+    }
+
+    function afficherUtilisateurs() {
+      const terme = document.getElementById('champRecherche').value.toLowerCase().trim();
+      document.getElementById('nbTous').textContent = utilisateurs.length;
+      document.getElementById('nbActifs').textContent = utilisateurs.filter(u => u.actif).length;
+      document.getElementById('nbSuspendus').textContent = utilisateurs.filter(u => !u.actif).length;
+      const liste = utilisateurs.filter(u =>
+        (!terme || `${u.nom} ${u.prenom} ${u.matricule} ${u.filiere || ''}`.toLowerCase().includes(terme)) &&
+        (!filtreCompte || (filtreCompte === 'actif') === !!u.actif));
+      document.getElementById('grilleUtilisateurs').innerHTML =
+        liste.length ? liste.map(carteUtilisateur).join('') : '<p class="utl-vide"><i class="bi bi-inbox me-1"></i>Aucun étudiant trouvé.</p>';
+      document.querySelectorAll('.btn-fiche').forEach(b => b.addEventListener('click', () => ouvrirFiche(b.dataset.id)));
+    }
+
+    async function chargerUtilisateurs() {
+      try { utilisateurs = await apiFetch('/admin/utilisateurs'); compter('cptUtilisateurs', utilisateurs.length); afficherUtilisateurs(); }
+      catch (err) { console.error(err); }
+    }
+
+    document.querySelectorAll('.utl-filtre').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('.utl-filtre').forEach(x => x.classList.toggle('active', x === b));
+      filtreCompte = b.dataset.filtre;
+      afficherUtilisateurs();
+    }));
+
+    /* ----- Fiche d'un étudiant (fenêtre) ----- */
+    const LIB_STATUT_DEMANDE = { en_attente: 'En attente', acceptee: 'En cours', refusee: 'Refusée', retournee: 'Retournée' };
+    let modalFiche = null;
+
+    async function ouvrirFiche(id) {
+      const u = utilisateurs.find(x => String(x.id_utilisateur) === String(id));
+      if (!u) return;
+      if (!modalFiche) modalFiche = new bootstrap.Modal(document.getElementById('modalFiche'));
+      const statut = pastilleStatut(u);
+      const titreRole = u.sexe === 'F' ? 'Étudiante' : 'Étudiant';
+      const info = (icone, label, valeur) => `<div class="utl-info"><i class="bi ${icone}"></i><div><span>${label}</span><strong>${e(valeur || '-')}</strong></div></div>`;
+      document.getElementById('corpsFiche').innerHTML = `
+        <div class="utl-fiche-tete">${avatarHtml(u, 'utl-avatar utl-avatar-grand')}
+          <div><h3 class="h5 mb-1">${e(u.nom)} ${e(u.prenom)}</h3><p class="mb-0 text-muted small">${titreRole} · matricule ${e(u.matricule)}</p></div>${statut}</div>
+        <div class="utl-infos">
+          ${info('bi-envelope', 'E-mail', u.email)}
+          ${info('bi-telephone', 'Téléphone', u.telephone)}
+          ${info('bi-mortarboard', 'Filière', u.filiere)}
+          ${info('bi-layers', 'Niveau', u.niveau_etude)}
+          ${info('bi-calendar-event', 'Inscrit le', dateFr(u.date_inscription))}
+          ${info('bi-journal-bookmark', 'Livres publiés', String(u.nb_livres))}
+        </div>
+        <div id="detailFiche"><p class="text-muted small mb-0"><span class="spinner-border spinner-border-sm me-1"></span>Chargement de l'activité…</p></div>`;
+      document.getElementById('piedFiche').innerHTML = `
+        <button type="button" class="btn btn-outline-secondary me-auto" data-bs-dismiss="modal">Fermer</button>
+        <button type="button" class="btn ${u.actif ? 'btn-outline-danger' : 'btn-outline-success'}" id="btnFicheBasculer"><i class="bi ${u.actif ? 'bi-person-slash' : 'bi-person-check'} me-1"></i>${u.actif ? 'Suspendre' : 'Réactiver'}</button>
+        <button type="button" class="btn btn-danger" id="btnFicheSupprimer"><i class="bi bi-trash me-1"></i>Supprimer</button>`;
+      document.getElementById('btnFicheBasculer').addEventListener('click', async () => { modalFiche.hide(); await basculerCompte(u.id_utilisateur); });
+      document.getElementById('btnFicheSupprimer').addEventListener('click', async () => { modalFiche.hide(); await supprimerCompte(u.id_utilisateur); });
+      modalFiche.show();
+
+      try {
+        const f = await apiFetch(`/admin/utilisateurs/${id}/fiche`);
+        const livresHtml = f.livres.length
+          ? f.livres.map(l => `<li><span>${e(l.titre)}</span><span class="badge ${l.disponibilite === 'disponible' ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning'}">${l.disponibilite === 'disponible' ? 'Disponible' : 'Emprunté'}</span></li>`).join('')
+          : '<li class="text-muted">Aucun livre publié.</li>';
+        const demandesHtml = f.demandes.length
+          ? f.demandes.map(d => {
+              const retard = enRetardDemande(d);
+              return `<li><span>${e(d.titre)}<small class="text-muted"> · ${d.role_dans_pret === 'emprunteur' ? 'emprunteur' : 'propriétaire'} · ${dateFr(d.date_demande)}</small></span><span class="badge ${retard ? 'bg-danger-subtle text-danger' : 'bg-secondary-subtle text-secondary'}">${retard ? 'En retard' : (LIB_STATUT_DEMANDE[d.statut] || d.statut)}</span></li>`;
+            }).join('')
+          : '<li class="text-muted">Aucune demande.</li>';
+        document.getElementById('detailFiche').innerHTML = `
+          <div class="row g-3">
+            <div class="col-md-6"><h4 class="utl-sous-titre"><i class="bi bi-journal-bookmark me-1"></i>Livres publiés</h4><ul class="utl-liste">${livresHtml}</ul></div>
+            <div class="col-md-6"><h4 class="utl-sous-titre"><i class="bi bi-arrow-left-right me-1"></i>Demandes et prêts récents</h4><ul class="utl-liste">${demandesHtml}</ul></div>
+          </div>`;
+      } catch (err) {
+        document.getElementById('detailFiche').innerHTML = '<p class="text-danger small mb-0">Impossible de charger l\'activité.</p>';
+      }
+    }
+
+    // Boîte de dialogue : choix de la durée de suspension (retourne la durée choisie ou null si annulé)
+    function choisirDuree(u) {
+      return new Promise((resolve) => {
+        const fond = document.createElement('div');
+        fond.className = 'dialogue-fond';
+        fond.innerHTML = `
+          <div class="dialogue" role="alertdialog" aria-modal="true">
+            <div class="dialogue-icone danger"><i class="bi bi-person-slash"></i></div>
+            <h2 class="dialogue-titre">Suspendre ce compte ?</h2>
+            <p class="dialogue-texte">${e(u.nom)} ${e(u.prenom)} ne pourra plus se connecter. Choisissez la durée : le compte sera réactivé automatiquement à la fin.</p>
+            <select class="form-select mb-3" id="choixDuree" aria-label="Durée de la suspension">
+              <option value="1j">1 jour</option>
+              <option value="2j">2 jours</option>
+              <option value="3j" selected>3 jours</option>
+              <option value="7j">1 semaine</option>
+              <option value="14j">2 semaines</option>
+              <option value="30j">1 mois</option>
+              <option value="90j">3 mois</option>
+              <option value="365j">1 an</option>
+              <option value="indefinie">Sans limite (jusqu'à réactivation manuelle)</option>
+            </select>
+            <div class="dialogue-actions">
+              <button type="button" class="btn btn-outline-secondary" data-act="non">Annuler</button>
+              <button type="button" class="btn btn-danger" data-act="oui">Suspendre</button>
+            </div>
+          </div>`;
+        const clavier = (ev) => { if (ev.key === 'Escape') fermer(null); };
+        const fermer = (valeur) => { document.removeEventListener('keydown', clavier); fond.remove(); resolve(valeur); };
+        fond.addEventListener('click', (ev) => {
+          if (ev.target === fond) return fermer(null);
+          const bouton = ev.target.closest('[data-act]');
+          if (bouton) fermer(bouton.dataset.act === 'oui' ? fond.querySelector('#choixDuree').value : null);
+        });
+        document.addEventListener('keydown', clavier);
+        document.body.appendChild(fond);
+        fond.querySelector('#choixDuree').focus();
+      });
+    }
+
+    async function basculerCompte(id) {
+      const u = utilisateurs.find(x => String(x.id_utilisateur) === String(id));
+      if (!u) return;
+      const suspendre = !!u.actif;
+      let options = { method: 'PATCH' };
+      if (suspendre) {
+        const duree = await choisirDuree(u);
+        if (!duree) return;
+        options = { method: 'PATCH', body: JSON.stringify({ duree }) };
+      } else {
+        const ok = await confirmer({
+          titre: 'Réactiver ce compte ?',
+          message: `${u.nom} ${u.prenom} pourra de nouveau se connecter.`,
+          texteOk: 'Réactiver'
+        });
+        if (!ok) return;
+      }
+      try {
+        await apiFetch(`/admin/utilisateurs/${id}/basculer`, options);
+        toast(suspendre ? 'Compte suspendu.' : 'Compte réactivé.');
+        chargerUtilisateurs(); chargerStatistiques(); chargerRetards();
+      } catch (err) { toast(err.message, 'erreur'); }
+    }
+
+    async function supprimerCompte(id) {
+      const u = utilisateurs.find(x => String(x.id_utilisateur) === String(id));
+      if (!u) return;
+      const ok = await confirmer({
+        titre: 'Supprimer définitivement ce compte ?',
+        message: `Le compte de ${u.nom} ${u.prenom} sera supprimé avec ses ${u.nb_livres} livre(s), ses demandes et ses messages. Cette action est irréversible. Pour un blocage temporaire, utilisez plutôt « Suspendre ».`,
+        texteOk: 'Supprimer', danger: true
+      });
+      if (!ok) return;
+      try {
+        await apiFetch(`/admin/utilisateurs/${id}`, { method: 'DELETE' });
+        toast('Compte supprimé.');
+        chargerUtilisateurs(); chargerLivres(); chargerHistorique(); chargerStatistiques();
+      } catch (err) { toast(err.message, 'erreur'); }
+    }
+
+    /* ---------- Livres ---------- */
+    let livres = [];
+    const LIB_ETAT = { neuf: 'Neuf', bon_etat: 'Bon état', use: 'Usé' };
+
+    function ligneLivre(l) {
+      const dispo = l.disponibilite === 'disponible'
+        ? '<span class="badge bg-success-subtle text-success">Disponible</span>'
+        : '<span class="badge bg-warning-subtle text-warning">Emprunté</span>';
+      return `<tr>
+        <td><strong>${e(l.titre)}</strong><br><span class="small text-muted">${e(l.auteur || '')}</span></td>
+        <td>${e(l.proprietaire_nom)} ${e(l.proprietaire_prenom)}</td>
+        <td>${l.emprunteur_nom ? `${e(l.emprunteur_nom)} ${e(l.emprunteur_prenom)}<br><span class="small ${l.date_prevue_retour && new Date(l.date_prevue_retour) < new Date(new Date().toDateString()) ? 'text-danger fw-semibold' : 'text-muted'}">à rendre le ${dateFr(l.date_prevue_retour)}</span>` : '<span class="text-muted">-</span>'}</td>
+        <td>${e(LIB_ETAT[l.etat_livre] || l.etat_livre || '-')}</td>
+        <td>${dispo}</td>
+        <td class="text-end"><button type="button" class="btn-icone danger btn-suppr-livre" ${l.disponibilite !== 'disponible' ? 'disabled' : ''} data-id="${l.id_livre}" title="${l.disponibilite !== 'disponible' ? 'Livre emprunté : suppression impossible' : 'Supprimer ce livre'}" aria-label="Supprimer ce livre"><i class="bi bi-trash"></i></button></td></tr>`;
+    }
+
+    function afficherLivres() {
+      const terme = document.getElementById('champRechercheLivre').value.toLowerCase().trim();
+      const f = document.getElementById('filtreDispoLivre').value;
+      const liste = livres.filter(l => (!f || l.disponibilite === f) && (!terme ||
+        `${l.titre} ${l.auteur || ''} ${l.proprietaire_nom} ${l.emprunteur_nom || ''} ${l.proprietaire_prenom} ${l.emprunteur_prenom || ''}`.toLowerCase().includes(terme)));
+      document.getElementById('corpsTableLivres').innerHTML =
+        liste.length ? liste.map(ligneLivre).join('') : ligneVide(6, 'Aucun livre trouvé.');
+      document.querySelectorAll('.btn-suppr-livre').forEach(b => b.addEventListener('click', () => supprimerLivre(b.dataset.id)));
+    }
+
+    async function chargerLivres() {
+      try { livres = await apiFetch('/admin/livres'); compter('cptLivres', livres.length); afficherLivres(); }
+      catch (err) { console.error(err); }
+    }
+
+    async function supprimerLivre(id) {
+      const l = livres.find(x => String(x.id_livre) === String(id));
+      if (!l) return;
+      const ok = await confirmer({
+        titre: 'Supprimer ce livre ?',
+        message: `« ${l.titre} » sera retiré de la plateforme, ses demandes en attente seront annulées et le propriétaire sera prévenu. Cette action est définitive.`,
+        texteOk: 'Supprimer', danger: true
+      });
+      if (!ok) return;
+      try {
+        await apiFetch(`/admin/livres/${id}`, { method: 'DELETE' });
+        toast('Livre supprimé.');
+        chargerLivres(); chargerStatistiques();
+      } catch (err) { toast(err.message, 'erreur'); }
+    }
+
+    /* ---------- Historique ---------- */
+    let historique = [];
+
+    function badgeStatutDemande(statut, h) {
+      if (enRetardDemande(h)) return '<span class="badge bg-danger-subtle text-danger">En retard</span>';
+      const map = {
+        en_attente: ['bg-warning-subtle', 'text-warning', 'En attente'],
+        acceptee: ['bg-primary-subtle', 'text-primary', 'En cours'],
+        refusee: ['bg-danger-subtle', 'text-danger', 'Refusée'],
+        retournee: ['bg-success-subtle', 'text-success', 'Retournée']
+      };
+      const [bg, txt, label] = map[statut] || ['bg-secondary-subtle', 'text-secondary', statut];
+      return `<span class="badge ${bg} ${txt}">${e(label)}</span>`;
+    }
+
+    function afficherHistorique() {
+      const terme = document.getElementById('champRechercheHisto').value.toLowerCase().trim();
+      const f = document.getElementById('filtreStatutDemande').value;
+      const liste = historique.filter(h =>
+        (!f || (f === 'retard' ? enRetardDemande(h) : h.statut === f)) &&
+        (!terme || `${h.titre} ${h.emprunteur} ${h.emprunteur_prenom || ''} ${h.proprietaire} ${h.proprietaire_prenom || ''}`.toLowerCase().includes(terme)));
+      document.getElementById('corpsTableHistorique').innerHTML = liste.length ? liste.map(h => `<tr>
+        <td>${e(h.titre)}</td>
+        <td>${e(h.emprunteur_prenom || '')} ${e(h.emprunteur)}</td>
+        <td>${e(h.proprietaire_prenom || '')} ${e(h.proprietaire)}</td>
+        <td>${dateHeure(h.date_demande)}</td>
+        <td>${h.statut === 'retournee' ? 'Rendu le ' + dateHeure(h.date_reelle_retour) : h.statut === 'acceptee' ? `<span class="${enRetardDemande(h) ? 'text-danger fw-semibold' : ''}">${dateFr(h.date_prevue_retour)}</span>` : '-'}</td>
+        <td>${badgeStatutDemande(h.statut, h)}</td></tr>`).join('') : ligneVide(6, 'Aucun prêt trouvé.');
+    }
+
+    async function chargerHistorique() {
+      try { historique = await apiFetch('/admin/historique'); compter('cptHisto', historique.length); afficherHistorique(); }
+      catch (err) { console.error(err); }
+    }
+    /* ---------- Fin d'année : comptes absents de la nouvelle liste ---------- */
+    async function chargerFinAnnee(annee) {
+      const liste = document.getElementById('listeFinAnnee');
+      try {
+        const r = await apiFetch('/admin/fin-annee' + (annee ? '?annee=' + encodeURIComponent(annee) : ''));
+        const sel = document.getElementById('selAnneeFin');
+        sel.innerHTML = r.annees.map(x => `<option ${x === r.annee ? 'selected' : ''}>${e(x)}</option>`).join('');
+        const actions = document.getElementById('actionsFinAnnee');
+        if (!r.annee) { document.getElementById('infoFinAnnee').textContent = ''; actions.classList.add('d-none'); liste.innerHTML = "<p class='text-muted small mb-0'>Aucune liste avec année universitaire pour l'instant. Importez d'abord la liste des réinscrits (par la scolarité ou ici).</p>"; return; }
+        document.getElementById('infoFinAnnee').textContent = r.total_liste + ' matricule(s) dans cette liste';
+        if (!r.candidats.length) { actions.classList.add('d-none'); liste.innerHTML = "<p class='text-success small mb-0'><i class='bi bi-check-circle me-1'></i>Tous les comptes actifs figurent dans la liste " + e(r.annee) + '.</p>'; return; }
+        actions.classList.remove('d-none'); document.getElementById('toutFinAnnee').checked = false;
+        liste.innerHTML = r.candidats.map(c => `<label class="d-flex align-items-center gap-2 py-2 border-bottom ${c.nb_en_cours ? 'text-muted' : ''}">
+            <input type="checkbox" class="form-check-input mt-0 fa-case" value="${c.id_utilisateur}" ${c.nb_en_cours ? 'disabled' : ''}>
+            <span class="flex-grow-1"><strong>${e(c.nom)} ${e(c.prenom)}</strong><small class="d-block text-muted">${e(c.matricule)} · ${e(c.email)}</small></span>
+            ${c.nb_en_cours ? `<span class="badge bg-warning text-dark">${c.nb_en_cours} livre(s) en prêt</span>` : ''}</label>`).join('');
+      } catch (err) { liste.innerHTML = ''; toast(err.message, 'erreur'); }
+    }
+    document.getElementById('btnFinAnnee').addEventListener('click', function () {
+      const bloc = document.getElementById('blocFinAnnee'); const ouvert = bloc.classList.toggle('d-none') === false;
+      this.setAttribute('aria-expanded', ouvert); if (ouvert) chargerFinAnnee();
+    });
+    document.getElementById('selAnneeFin').addEventListener('change', (ev) => chargerFinAnnee(ev.target.value));
+    document.getElementById('toutFinAnnee').addEventListener('change', (ev) => document.querySelectorAll('.fa-case:not(:disabled)').forEach(x => { x.checked = ev.target.checked; }));
+    document.getElementById('btnSuspendreFin').addEventListener('click', async () => {
+      const ids = [...document.querySelectorAll('.fa-case:checked')].map(x => Number(x.value));
+      if (!ids.length) { toast('Sélectionnez au moins un étudiant.', 'erreur'); return; }
+      const annee = document.getElementById('selAnneeFin').value;
+      const choix = await alerteSweet({ icon: 'warning', title: 'Suspendre ' + ids.length + ' compte(s) ?', text: "Ces étudiants ne pourront plus se connecter. Vous pourrez les réactiver à tout moment depuis « Comptes étudiants ».", showCancelButton: true, confirmButtonText: 'Oui, suspendre', cancelButtonText: 'Annuler', reverseButtons: true });
+      if (!choix.isConfirmed) return;
+      try { const r = await apiFetch('/admin/fin-annee/suspendre', { method: 'POST', body: JSON.stringify({ annee, ids }) }); toast(r.message); chargerFinAnnee(annee); chargerUtilisateurs(); } catch (err) { toast(err.message, 'erreur'); }
+    });
+
+    /* ---------- Administrateurs ---------- */
+    async function chargerAdmins() {
+      try {
+        const admins = await apiFetch('/admin/admins');
+        document.getElementById('listeAdmins').innerHTML = admins.map(a => `
+          <div class="retard-ligne d-flex justify-content-between align-items-center gap-2 py-2 border-bottom">
+            <div class="retard-infos"><strong>${e(a.nom)} ${e(a.prenom)}</strong><small class="text-muted d-block">${e(a.email)} · <span class="badge ${a.role === 'scolarite' ? 'bg-secondary' : 'bg-dark'}">${a.role === 'scolarite' ? 'Scolarité' + (a.departement ? ' · ' + e(a.departement) : '') : 'Administrateur'}</span>${a.id_utilisateur === utilisateurCourant.id_utilisateur ? ' ·' : ''}${a.id_utilisateur === utilisateurCourant.id_utilisateur ? ' · <span class="badge bg-primary">Vous</span>' : ''}</small></div>
+            ${a.id_utilisateur === utilisateurCourant.id_utilisateur ? '' : `<span class="text-nowrap"><button type="button" class="btn btn-sm btn-outline-primary me-1" data-invit-admin="${a.id_utilisateur}" title="Renvoyer l'invitation par e-mail" aria-label="Renvoyer l'invitation"><i class="bi bi-envelope"></i></button><button type="button" class="btn btn-sm btn-outline-danger" data-suppr-admin="${a.id_utilisateur}" aria-label="Supprimer"><i class="bi bi-trash"></i></button></span>`}
+          </div>`).join('') || '<p class="text-muted small">Aucun administrateur.</p>';
+      } catch (err) { console.error(err); }
+    }
+    document.getElementById('btnNouvelAdmin').addEventListener('click', async () => {
+      const choix = await alerteSweet({
+        title: 'Nouveau compte du personnel', didOpen: () => { activerOeil('swAdMdp'); const r = document.getElementById('swAdRole'); const maj = () => document.getElementById('swAdDepBloc').classList.toggle('d-none', r.value !== 'scolarite'); r.addEventListener('change', maj); maj(); }, showCancelButton: true, confirmButtonText: 'Créer', cancelButtonText: 'Annuler', reverseButtons: true, focusConfirm: false,
+        html: `<div class="text-start"><label class="form-label small mb-1" for="swAdRole">Type de compte</label>
+               <select id="swAdRole" class="form-select mb-2"><option value="admin">Administrateur (bibliothèque) : gère tout</option><option value="scolarite">Scolarité : importe seulement les listes d'étudiants</option></select>
+               <div id="swAdDepBloc" class="d-none"><label class="form-label small mb-1" for="swAdDep">Département de la scolarité</label><input id="swAdDep" class="form-control mb-2" maxlength="100" placeholder="Ex. : ENI, ENS, DEGS" autocomplete="off"><div class="form-text mb-2 mt-0">Cette personne ne pourra importer que les listes de ce département.</div></div>
+               <label class="form-label small mb-1" for="swAdNom">Nom</label><input id="swAdNom" class="form-control mb-2" maxlength="100">
+               <label class="form-label small mb-1" for="swAdPrenom">Prénom</label><input id="swAdPrenom" class="form-control mb-2" maxlength="100">
+               <label class="form-label small mb-1" for="swAdEmail">E-mail</label><input id="swAdEmail" type="email" class="form-control mb-2" maxlength="150">
+               <label class="form-label small mb-1" for="swAdMdp">Mot de passe <span class="text-muted">(facultatif)</span></label><input id="swAdMdp" type="password" class="form-control" autocomplete="new-password" placeholder="Laissez vide : une invitation sera envoyée par e-mail"><div class="form-text">Sans mot de passe, la personne reçoit un e-mail avec un lien pour choisir le sien (valable 48 h).</div></div>`,
+        preConfirm: () => ({ role: document.getElementById('swAdRole').value, departement: document.getElementById('swAdDep').value, nom: document.getElementById('swAdNom').value, prenom: document.getElementById('swAdPrenom').value, email: document.getElementById('swAdEmail').value, mot_de_passe: document.getElementById('swAdMdp').value })
+      });
+      if (!choix.isConfirmed) return;
+      try { const r = await apiFetch('/admin/admins', { method: 'POST', body: JSON.stringify(choix.value) }); toast(r.message); chargerAdmins(); montrerLienInvitation(r); } catch (err) { toast(err.message, 'erreur'); }
+    });
+    // Si l'e-mail n'a pas pu partir (SMTP absent), l'administrateur peut copier le lien et le transmettre lui-même
+    function montrerLienInvitation(r) {
+      if (!r || !r.lien) return;
+      alerteSweet({ icon: 'info', title: "Lien d'invitation", html: `<p class="small text-muted">L'e-mail n'a pas pu partir. Copiez ce lien et envoyez-le à la personne (valable 48 h) :</p><input class="form-control form-control-sm" readonly value="${e(r.lien)}" onclick="this.select()">`, confirmButtonText: 'Fermer' });
+    }
+    document.getElementById('listeAdmins').addEventListener('click', async (ev) => {
+      const inv = ev.target.closest('[data-invit-admin]');
+      if (inv) {
+        try { const r = await apiFetch('/admin/admins/' + inv.dataset.invitAdmin + '/invitation', { method: 'POST' }); toast(r.message); montrerLienInvitation(r); } catch (err) { toast(err.message, 'erreur'); }
+        return;
+      }
+      const b = ev.target.closest('[data-suppr-admin]'); if (!b) return;
+      const ok = await alerteSweet({ title: 'Supprimer cet administrateur ?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Supprimer', cancelButtonText: 'Annuler', reverseButtons: true });
+      if (!ok.isConfirmed) return;
+      try { const r = await apiFetch('/admin/admins/' + b.dataset.supprAdmin, { method: 'DELETE' }); toast(r.message); chargerAdmins(); } catch (err) { toast(err.message, 'erreur'); }
+    });
+    /* ---------- Import d'un fichier CSV de matricules ---------- */
+    document.getElementById('fichierMatricules').addEventListener('change', async (ev) => {
+      const f = ev.target.files[0]; if (!f) return;
+      let t = new TextDecoder('utf-8').decode(await f.arrayBuffer());
+      if (t.includes('\uFFFD')) t = new TextDecoder('windows-1252').decode(await f.arrayBuffer()); // CSV d'Excel (accents)
+      const champ = document.getElementById('champListeMatricules');
+      champ.value = t.replace(/^\uFEFF/, '').replace(/"/g, '').trim();
+      const n = champ.value.split(/\r?\n/).filter(l => l.trim()).length;
+      const info = document.getElementById('infoImport'); info.classList.remove('d-none');
+      info.textContent = n + ' ligne(s) lue(s) dans « ' + f.name + ' ». Vérifiez, puis cliquez sur « Ajouter à la liste ».';
+      ev.target.value = '';
+    });
+    /* ---------- Matricules autorisés ---------- */
+    let matricules = [];
+    function afficherMatricules() {
+      const q = document.getElementById('champRechercheMatricule').value.trim().toLowerCase();
+      document.getElementById('infoListeVide').classList.toggle('d-none', matricules.length > 0);
+      const liste = matricules.filter(m => !q || (m.matricule + ' ' + (m.nom_complet || '')).toLowerCase().includes(q));
+      document.getElementById('listeMatricules').innerHTML = liste.length ? liste.map(m => `
+        <div class="retard-ligne" style="grid-template-columns:1fr auto auto">
+          <div class="retard-infos"><strong>${e(m.matricule)}</strong><small class="text-muted">${m.nom_complet ? e(m.nom_complet) : 'Nom non renseigné'}${m.departement ? ' · ' + e(m.departement) : ''}${m.annee ? ' · ' + e(m.annee) : ''}</small></div>
+          <span class="utl-pastille ${m.inscrit > 0 ? 'actif' : ''}">${m.inscrit > 0 ? 'Inscrit' : 'Pas encore inscrit'}</span>
+          <span class="text-nowrap"><button type="button" class="btn btn-sm btn-outline-primary me-1" data-modif-mat="${e(m.matricule)}" aria-label="Modifier" title="Modifier"><i class="bi bi-pencil"></i></button>
+          <button type="button" class="btn btn-sm btn-outline-danger" data-retirer="${e(m.matricule)}" aria-label="Retirer"><i class="bi bi-trash"></i></button></span>
+        </div>`).join('') : '<p class="text-muted small">Aucun matricule dans la liste.</p>';
+    }
+    async function chargerMatricules() {
+      try { matricules = await apiFetch('/admin/matricules'); afficherMatricules(); } catch (err) { console.error(err); }
+    }
+    document.getElementById('champRechercheMatricule').addEventListener('input', afficherMatricules);
+    // Le formulaire n'apparaît qu'après un clic sur « Ajouter des matricules »
+    function basculerFormMatricules(ouvrir) {
+      document.getElementById('carteFormMatricules').classList.toggle('d-none', !ouvrir);
+      document.getElementById('btnOuvrirFormMatricules').classList.toggle('d-none', ouvrir);
+      document.getElementById('btnOuvrirFormMatricules').setAttribute('aria-expanded', String(ouvrir));
+      if (ouvrir) document.getElementById('champListeMatricules').focus();
+    }
+    document.getElementById('btnOuvrirFormMatricules').addEventListener('click', () => basculerFormMatricules(true));
+    document.getElementById('btnFermerFormMatricules').addEventListener('click', () => { document.getElementById('champListeMatricules').value = ''; basculerFormMatricules(false); });
+    document.getElementById('btnAjouterMatricules').addEventListener('click', async () => {
+      const champ = document.getElementById('champListeMatricules');
+      if (!champ.value.trim()) return toast('Collez au moins un matricule.', 'erreur');
+      try {
+        const r = await apiFetch('/admin/matricules', { method: 'POST', body: JSON.stringify({ liste: champ.value }) });
+        champ.value = ''; toast(r.message); chargerMatricules(); basculerFormMatricules(false);
+      } catch (err) { toast(err.message, 'erreur'); }
+    });
+    document.getElementById('listeMatricules').addEventListener('click', async (ev) => {
+      const bm = ev.target.closest('[data-modif-mat]');
+      if (bm) {
+        const m = matricules.find(x => x.matricule === bm.dataset.modifMat);
+        if (!m) return;
+        const choix = await alerteSweet({
+          title: 'Modifier le matricule', showCancelButton: true, confirmButtonText: 'Enregistrer', cancelButtonText: 'Annuler', reverseButtons: true,
+          html: `<div class="text-start"><label class="form-label small mb-1" for="swMat">Matricule</label><input id="swMat" class="form-control mb-2" maxlength="50" value="${e(m.matricule)}">
+                 <label class="form-label small mb-1" for="swNomMat">Nom complet (NOM Prénom)</label><input id="swNomMat" class="form-control" maxlength="150" value="${e(m.nom_complet || '')}"></div>`,
+          focusConfirm: false,
+          preConfirm: () => ({ matricule: document.getElementById('swMat').value, nom_complet: document.getElementById('swNomMat').value })
+        });
+        if (!choix.isConfirmed) return;
+        try { const r = await apiFetch('/admin/matricules/' + encodeURIComponent(m.matricule), { method: 'PUT', body: JSON.stringify(choix.value) }); toast(r.message); chargerMatricules(); }
+        catch (err) { toast(err.message, 'erreur'); }
+        return;
+      }
+      const b = ev.target.closest('[data-retirer]');
+      if (!b) return;
+      if (!(await confirmer({ titre: 'Retirer ce matricule ?', message: 'La personne ne pourra plus créer de compte avec ce matricule (un compte existant reste actif).', texteOk: 'Retirer', danger: true }))) return;
+      try { await apiFetch('/admin/matricules/' + encodeURIComponent(b.dataset.retirer), { method: 'DELETE' }); toast('Matricule retiré de la liste.'); chargerMatricules(); }
+      catch (err) { toast(err.message, 'erreur'); }
+    });
+
+    /* ---------- Signalements de messages ---------- */
+    let signalements = [], filtreSig = 'ouvert';
+    const MOTIFS_SIG = { harcelement: 'Harcèlement ou insultes', sentimental: 'Propos amoureux ou déplacés', spam: 'Spam ou publicité', arnaque: 'Arnaque ou demande d\'argent', autre: 'Autre' };
+    function afficherSignalements() {
+      const ouverts = signalements.filter(s => s.statut === 'ouvert').length;
+      document.getElementById('nbSigOuverts').textContent = ouverts;
+      document.getElementById('nbSigTraites').textContent = signalements.length - ouverts;
+      const alerte = document.getElementById('alerteSignalements');
+      alerte.classList.toggle('d-none', ouverts === 0 || vue !== 'dashboard');
+      alerte.querySelector('strong').textContent = ouverts + ' message' + (ouverts > 1 ? 's signalés' : ' signalé');
+      const liste = signalements.filter(s => s.statut === filtreSig);
+      document.getElementById('listeSignalements').innerHTML = liste.length ? liste.map(s => `
+        <div class="carte-graph mb-3">
+          <div class="d-flex justify-content-between flex-wrap gap-2 mb-2">
+            <div><span class="badge bg-danger-subtle text-danger">${e(MOTIFS_SIG[s.motif] || s.motif)}</span>
+              <span class="text-muted small ms-2">${dateHeure(s.date_signalement)}</span></div>
+            <small class="text-muted">${s.automatique ? '<i class="bi bi-robot me-1"></i>Détection automatique' : 'Signalé par ' + e(s.prenom_signaleur) + ' ' + e(s.nom_signaleur)}</small>
+          </div>
+          <p class="mb-2"><strong>Auteur : ${e(s.nom_signale)} ${e(s.prenom_signale)}</strong>${s.actif_signale ? '' : ' <span class="utl-pastille suspendu">Suspendu</span>'}</p>
+          ${s.commentaire ? `<p class="small text-muted">« ${e(s.commentaire)} »</p>` : ''}
+          <div class="sig-contexte">${s.contexte.map(c => `<div class="${c.id_expediteur === s.id_signale ? 'sig-auteur' : ''}">${c.id_expediteur === s.id_signale ? e(s.prenom_signale) : e(s.prenom_signaleur)} : ${e(c.contenu)}</div>`).join('')}</div>
+          <div class="d-flex gap-2 flex-wrap mt-3">
+            ${s.actif_signale ? `<button type="button" class="btn btn-sm btn-outline-danger" data-sig-suspendre="${s.id_signale}"><i class="bi bi-person-slash me-1"></i>Suspendre l'auteur</button>` : ''}
+            ${s.statut === 'ouvert' ? `<button type="button" class="btn btn-sm btn-outline-primary" data-sig-traite="${s.id_signalement}"><i class="bi bi-check2 me-1"></i>Marquer comme traité</button>` : ''}
+          </div>
+        </div>`).join('') : '<p class="text-muted small"><i class="bi bi-check-circle text-success me-1"></i>Aucun signalement dans cette catégorie.</p>';
+    }
+    async function chargerSignalements() {
+      try { signalements = await apiFetch('/admin/signalements'); afficherSignalements(); } catch (err) { console.error(err); }
+    }
+    document.querySelectorAll('[data-sfiltre]').forEach(b => b.addEventListener('click', () => {
+      filtreSig = b.dataset.sfiltre;
+      document.querySelectorAll('[data-sfiltre]').forEach(x => x.classList.toggle('active', x === b));
+      afficherSignalements();
+    }));
+    document.getElementById('listeSignalements').addEventListener('click', async (ev) => {
+      const t = ev.target.closest('[data-sig-traite]'), su = ev.target.closest('[data-sig-suspendre]');
+      try {
+        if (t) { await apiFetch('/admin/signalements/' + t.dataset.sigTraite + '/traiter', { method: 'PATCH' }); toast('Signalement marqué comme traité.'); chargerSignalements(); }
+        if (su) { await basculerCompte(su.dataset.sigSuspendre); chargerSignalements(); }
+      } catch (err) { toast(err.message, 'erreur'); }
+    });
+
+    document.getElementById('champRecherche').addEventListener('input', afficherUtilisateurs);
+    document.getElementById('champRechercheLivre').addEventListener('input', afficherLivres);
+    document.getElementById('filtreDispoLivre').addEventListener('change', afficherLivres);
+    document.getElementById('btnActualiser').addEventListener('click', async () => { await Promise.all([chargerMatricules(), chargerAdmins(), chargerSignalements(), chargerRetards(), chargerStatistiques(), chargerUtilisateurs(), chargerLivres(), chargerHistorique()]); dessinerGraphiques(); toast('Données actualisées.'); });
+    document.getElementById('champRechercheHisto').addEventListener('input', afficherHistorique);
+    document.getElementById('filtreStatutDemande').addEventListener('change', afficherHistorique);
+
+    Promise.all([chargerStatistiques(), chargerUtilisateurs(), chargerLivres(), chargerHistorique(), chargerRetards(), chargerMatricules(), chargerAdmins(), chargerSignalements()]).then(dessinerGraphiques);
+  </script>
+</body>
+</html>
