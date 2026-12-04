@@ -24,41 +24,23 @@
         <p class="mb-0">Voici un aperçu de votre activité sur IndramBoky.</p>
       </div>
 
-      <div class="espace-onglets" role="tablist" aria-label="Choisir mon espace">
-        <button type="button" class="espace-onglet" role="tab" data-espace="proprietaire" id="ongletProprietaire">
-          <span class="espace-ic"><i class="bi bi-journal-bookmark-fill"></i></span>
-          <span class="espace-txt"><strong>Espace propriétaire</strong><small>Je prête mes livres</small></span>
-          <span class="espace-compte d-none" id="compteProprietaire" title="Demandes à traiter"></span>
-        </button>
-        <button type="button" class="espace-onglet" role="tab" data-espace="emprunteur" id="ongletEmprunteur">
-          <span class="espace-ic"><i class="bi bi-box-arrow-in-down"></i></span>
-          <span class="espace-txt"><strong>Espace emprunteur</strong><small>J'emprunte des livres</small></span>
-          <span class="espace-compte d-none" id="compteEmprunteur" title="Livres à rendre"></span>
-        </button>
+      <div class="row g-3 mb-3" id="statTous"></div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-6"><div class="carte-graph"><h2><i class="bi bi-journal-bookmark-fill"></i>Mes livres</h2><div id="graphMesLivres"></div></div></div>
+        <div class="col-md-6"><div class="carte-graph"><h2><i class="bi bi-arrow-left-right"></i>Mes demandes</h2><div id="graphMesDemandes"></div></div></div>
       </div>
 
-      <section class="espace-panneau" id="espaceProprietaire" role="tabpanel" hidden>
-        <div class="row g-3 mb-3" id="statProprietaire"></div>
-        <div class="row g-3 mb-3">
-          <div class="col-md-6"><div class="carte-graph"><h2><i class="bi bi-journal-bookmark-fill"></i>Mes livres</h2><div id="graphMesLivres"></div></div></div>
-          <div class="col-md-6"><div class="carte-graph"><h2><i class="bi bi-inbox-fill"></i>Demandes reçues récentes</h2><div id="listeRecues"></div></div></div>
-        </div>
-        <div class="espace-actions">
-          <a href="/mes-livres.html" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>Publier ou gérer mes livres</a>
-        </div>
-      </section>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6"><div class="carte-graph"><h2><i class="bi bi-inbox-fill"></i>Demandes reçues récentes</h2><div id="listeRecues"></div></div></div>
+        <div class="col-md-6"><div class="carte-graph"><h2><i class="bi bi-send-fill"></i>Mes dernières demandes</h2><div id="listeEnvoyees"></div></div></div>
+      </div>
 
-      <section class="espace-panneau" id="espaceEmprunteur" role="tabpanel" hidden>
-        <div class="row g-3 mb-3" id="statEmprunteur"></div>
-        <div class="row g-3 mb-3">
-          <div class="col-md-6"><div class="carte-graph"><h2><i class="bi bi-arrow-left-right"></i>Mes demandes</h2><div id="graphMesDemandes"></div></div></div>
-          <div class="col-md-6"><div class="carte-graph"><h2><i class="bi bi-send-fill"></i>Mes dernières demandes</h2><div id="listeEnvoyees"></div></div></div>
-        </div>
-        <div class="espace-actions">
-          <a href="/catalogue.html" class="btn btn-primary"><i class="bi bi-search me-1"></i>Parcourir le catalogue</a>
-          <a href="/mes-demandes.html" class="btn btn-outline-primary">Voir toutes mes demandes</a>
-        </div>
-      </section>
+      <div class="espace-actions mb-4">
+        <a href="/mes-livres.html" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>Publier un livre</a>
+        <a href="/catalogue.html" class="btn btn-outline-primary"><i class="bi bi-search me-1"></i>Parcourir le catalogue</a>
+        <a href="/mes-demandes.html" class="btn btn-outline-primary">Voir toutes mes demandes</a>
+      </div>
 
       <div class="d-flex justify-content-between align-items-center mb-2"><h2 class="h5 mb-0">Derniers livres ajoutés</h2><a href="/catalogue.html" class="small">Voir tout</a></div>
       <div class="row g-3 mb-4" id="derniersLivres"></div>
@@ -112,18 +94,6 @@
         : '<span class="pastille-role emprunteur" title="Vous empruntez ce livre"><i class="bi bi-box-arrow-in-down"></i> Emprunteur</span>';
     }
 
-    function afficherEspace(nom, memoriser) {
-      ['proprietaire', 'emprunteur'].forEach(n => {
-        const actif = n === nom;
-        document.getElementById(n === 'proprietaire' ? 'espaceProprietaire' : 'espaceEmprunteur').hidden = !actif;
-        const o = document.getElementById(n === 'proprietaire' ? 'ongletProprietaire' : 'ongletEmprunteur');
-        o.classList.toggle('actif', actif); o.setAttribute('aria-selected', actif ? 'true' : 'false');
-      });
-      if (memoriser) { try { localStorage.setItem('espaceDashboard', nom); } catch (e) {} }
-    }
-    document.querySelectorAll('.espace-onglet').forEach(b => b.addEventListener('click', () => afficherEspace(b.dataset.espace, true)));
-    afficherEspace((function () { try { return localStorage.getItem('espaceDashboard') === 'proprietaire' ? 'proprietaire' : 'emprunteur'; } catch (e) { return 'emprunteur'; } })());
-
     async function chargerTableauDeBord() {
       try {
         const [livresDisponibles, mesLivres, demandesEnvoyees, demandesRecues] = await Promise.all([
@@ -134,28 +104,19 @@
         ]);
 
         const carteStat = (cls, icone, valeur, label, lien) => `
-          <div class="col-md-3 col-6"><a href="${lien}" class="text-decoration-none"><div class="stat-card ${cls}">
+          <div class="col-md-4 col-6"><a href="${lien}" class="text-decoration-none"><div class="stat-card ${cls}">
             <span class="stat-icone"><i class="bi ${icone}"></i></span>
             <div><p class="stat-valeur mb-0">${valeur}</p><p class="stat-label mb-0">${label}</p></div>
           </div></a></div>`;
         const nbR = (s) => demandesRecues.filter(d => d.statut === s).length;
         const nbE = (s) => demandesEnvoyees.filter(d => d.statut === s).length;
-        document.getElementById('statProprietaire').innerHTML =
+        document.getElementById('statTous').innerHTML =
           carteStat('', 'bi-journal-bookmark-fill', mesLivres.length, 'Livres que je possède', '/mes-livres.html') +
           carteStat('stat-ambre', 'bi-hourglass-split', nbR('en_attente'), 'Demandes à traiter', '/mes-livres.html') +
           carteStat('stat-vert', 'bi-box-arrow-up-right', nbR('acceptee'), 'Livres prêtés en ce moment', '/mes-livres.html') +
-          carteStat('stat-violet', 'bi-check2-circle', nbR('retournee'), 'Livres revenus', '/historique.html');
-        document.getElementById('statEmprunteur').innerHTML =
-          carteStat('', 'bi-send-fill', demandesEnvoyees.length, 'Demandes envoyées', '/mes-demandes.html') +
-          carteStat('stat-ambre', 'bi-hourglass-split', nbE('en_attente'), 'En attente de réponse', '/mes-demandes.html') +
-          carteStat('stat-vert', 'bi-box-arrow-in-down', nbE('acceptee'), 'Livres que j\'ai empruntés', '/mes-demandes.html') +
-          carteStat('stat-violet', 'bi-check2-circle', nbE('retournee'), 'Livres rendus', '/historique.html');
-
-        // pastilles de comptage sur les onglets
-        const aTraiter = nbR('en_attente'), aRendre = nbE('acceptee');
-        const cP = document.getElementById('compteProprietaire'), cE = document.getElementById('compteEmprunteur');
-        if (aTraiter) { cP.textContent = aTraiter; cP.classList.remove('d-none'); }
-        if (aRendre) { cE.textContent = aRendre; cE.classList.remove('d-none'); }
+          carteStat('stat-bleu', 'bi-send-fill', demandesEnvoyees.length, 'Demandes envoyées', '/mes-demandes.html') +
+          carteStat('stat-violet', 'bi-box-arrow-in-down', nbE('acceptee'), 'Livres que j\'ai empruntés', '/mes-demandes.html') +
+          carteStat('stat-teal', 'bi-check2-circle', nbE('retournee'), 'Livres rendus', '/historique.html');
 
         const dateCourte = (x) => x ? new Date(x).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) : '';
         const ligneDemande = (titre, sousTitre, statut) => `
@@ -166,12 +127,6 @@
         document.getElementById('listeEnvoyees').innerHTML = demandesEnvoyees.length
           ? demandesEnvoyees.slice(0, 4).map(d => ligneDemande(d.titre, d.statut === 'acceptee' && d.date_prevue_retour ? `Retour prévu le ${dateCourte(d.date_prevue_retour)}` : `Demandé le ${dateCourte(d.date_demande)}`, d.statut)).join('')
           : '<p class="text-muted small mb-0">Vous n\'avez encore rien demandé. Parcourez le catalogue !</p>';
-
-        // Choix de l'espace : le dernier utilisé, sinon propriétaire si on a des livres
-        let espace = null;
-        try { espace = localStorage.getItem('espaceDashboard'); } catch (e) {}
-        if (espace !== 'proprietaire' && espace !== 'emprunteur') espace = mesLivres.length ? 'proprietaire' : 'emprunteur';
-        afficherEspace(espace);
 
         const moi = getUtilisateur();
         const recents = livresDisponibles.filter(l => !(moi && l.id_proprietaire === moi.id_utilisateur)).slice(0, 4);

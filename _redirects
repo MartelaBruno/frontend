@@ -1,0 +1,5 @@
+# Netlify : redirige l'API, les images téléversées et le temps réel vers le backend (Railway).
+# REMPLACEZ l'adresse ci-dessous par celle de votre service Railway (sans "/" à la fin).
+/api/*        https://REMPLACEZ-PAR-VOTRE-BACKEND.up.railway.app/api/:splat        200
+/uploads/*    https://REMPLACEZ-PAR-VOTRE-BACKEND.up.railway.app/uploads/:splat    200
+/socket.io/*  https://REMPLACEZ-PAR-VOTRE-BACKEND.up.railway.app/socket.io/:splat  200

@@ -2400,3 +2400,117 @@ body::before, body::after { display: none !important; content: none !important; 
 .oeil-btn { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent; color: var(--couleur-texte-doux); display: inline-flex; align-items: center; justify-content: center; }
 .oeil-btn:hover, .oeil-btn:focus-visible { background: var(--couleur-fond); color: var(--accent); }
 
+
+/* ===== Ajustements téléphone (IndramBoky) ===== */
+
+/* Inscription : pas d'étoile rouge, libellés simples */
+.form-label .req, .etape-form .req, .req { display: none !important; }
+
+@media (max-width: 576px) {
+  /* Tout est un peu moins grand sur téléphone */
+  html { font-size: 14px; }
+  .h4, h1.h4 { font-size: 1.25rem; }
+
+  /* Tableaux : boutons Modifier / Supprimer côte à côte, alignés */
+  .table-livres td.text-nowrap:has(.btn-icone) { white-space: nowrap !important; }
+  .table-livres td .btn.btn-icone {
+    display: inline-flex !important;
+    vertical-align: middle;
+    width: 30px; height: 30px;
+    margin: 0 !important;
+    font-size: .9rem;
+  }
+  .table-livres td .btn.btn-icone + .btn.btn-icone { margin-left: 6px !important; }
+  /* Mes livres : la colonne Catégorie / Propriétaire est masquée sur téléphone pour que Actions reste visible */
+  #teteLivres tr > :nth-child(4), #listeMesLivres tr > :nth-child(4) { display: none; }
+  .table-livres > :not(caption) > * > * { padding: .5rem .35rem; }
+}
+
+/* ===== Bouton « Retour à l'accueil » (connexion et inscription) ===== */
+.lg-retour { display: inline-flex; align-items: center; gap: .5rem; align-self: flex-start; padding: .5rem 1.1rem; margin-bottom: 1.3rem; border: 1px solid #D5DEEC; border-radius: 999px; background: #fff; color: #4A5B75; font-family: 'Inter', sans-serif; font-weight: 600; font-size: .9rem; line-height: 1.2; text-decoration: none; transition: border-color .15s, color .15s, background .15s; }
+.lg-retour:hover, .lg-retour:focus-visible { border-color: #1D6FE5; color: #1D6FE5; background: #F3F7FE; }
+.lg-retour i { font-size: 1rem; }
+.lg-formulaire a.lg-retour.lg-retour { display: inline-flex; padding: .5rem 1.1rem; }
+
+/* ===== Thème vitrine : marine profond, or et vert du logo ===== */
+.vt-hero { background: radial-gradient(900px 480px at 85% 0%, rgba(245,184,46,.18), transparent 60%), radial-gradient(700px 420px at 0% 100%, rgba(30,158,74,.20), transparent 60%), linear-gradient(135deg, #061A38 0%, #0B2D5C 55%, #12448A 100%); }
+.vt-hero::before { background: radial-gradient(circle, rgba(255,255,255,.07), rgba(255,255,255,0) 70%); }
+.vt-hero h1, .vt-hero h1 { background: none; -webkit-background-clip: initial; background-clip: initial; color: #fff; }
+.vt-hero .vt-mot { color: #FFC845; -webkit-text-fill-color: #FFC845; }
+.vt-hero p { color: rgba(255,255,255,.82); }
+.vt-hero .vt-etiquette { background: rgba(255,200,69,.16); color: #FFD670; border: 1px solid rgba(255,200,69,.35); }
+.vt-hero-points { color: rgba(255,255,255,.9); }
+.vt-hero-points i { color: #FFC845; }
+.vt-hero .vt-btn-contour { background: transparent; color: #fff; border-color: rgba(255,255,255,.55); }
+.vt-hero .vt-btn-contour:hover { background: rgba(255,255,255,.12); border-color: #fff; color: #fff; }
+.vt-hero-visuel { background: #fff; box-shadow: 0 30px 60px -20px rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.35); }
+
+/* Boutons principaux : or avec texte marine */
+.vt-btn-plein { background: #FFB82E; color: #0B2D5C; box-shadow: 0 8px 18px -8px rgba(245,164,0,.65); }
+.vt-btn-plein:hover { background: #FFC845; color: #0B2D5C; }
+.vt-entete .vt-btn-clair { color: #0B2D5C; }
+
+/* Bandeau et cartes */
+.vt-bandeau { background: #fff; }
+.vt-bandeau .bi { background: #FFF3D3 !important; color: #B97800 !important; }
+.vt-section-fond { background: #FBF7EC; }
+.vt-carte { border-color: #EDE6D3; }
+.vt-carte:hover { border-color: #F2C25B; }
+.vt-numero { color: #F6DFA6; }
+.vt-icone { background: #FFF1CF !important; color: #B97800 !important; }
+.vt-liste i, .vt-liste .bi { color: #1E9E4A; }
+
+/* Appel à l'action et pied */
+.vt-appel { background: radial-gradient(500px 240px at 100% 0%, rgba(245,184,46,.28), transparent 60%), linear-gradient(120deg, #061A38, #0B2D5C 60%, #12448A); }
+.vt-appel .vt-btn-blanc { background: #FFB82E; color: #0B2D5C; }
+.vt-pied { background: #061A38; }
+
+/* ===== Thème plateforme : marine, or et vert (comme la vitrine) ===== */
+.sidebar { background: linear-gradient(180deg, #061A38 0%, #0B2D5C 100%); }
+.sidebar-link.active { background: rgba(255,200,69,.14); color: #FFD670; box-shadow: none; }
+.sidebar-link.active i { color: #FFC845; }
+.sidebar-link.active::before { background: #FFB82E; }
+.sidebar-link:hover { background: rgba(255,255,255,.08); }
+
+/* Bandeau de bienvenue */
+.bandeau-bienvenue { background: radial-gradient(420px 220px at 100% 0%, rgba(255,184,46,.30), transparent 62%), radial-gradient(360px 200px at 0% 100%, rgba(30,158,74,.28), transparent 62%), linear-gradient(120deg, #061A38 0%, #0B2D5C 55%, #12448A 100%); border: 0; border-radius: 20px; padding: 1.7rem 1.9rem; box-shadow: 0 20px 38px -24px rgba(11,45,92,.75); }
+.bandeau-bienvenue h1 { color: #fff; font-weight: 800; letter-spacing: -.01em; }
+.bandeau-bienvenue p { color: rgba(255,255,255,.82); }
+.bandeau-bienvenue::after { opacity: .16; }
+
+/* Choix de l'espace */
+.espace-onglet { border-radius: 16px; border: 1px solid #E3E8F1; box-shadow: 0 6px 18px -14px rgba(11,45,92,.35); }
+.espace-onglet:hover { border-color: #F2C25B; }
+.espace-onglet.actif { background: linear-gradient(120deg, #061A38, #0B2D5C 60%, #12448A); box-shadow: 0 16px 28px -16px rgba(11,45,92,.7); }
+.espace-onglet.actif .espace-ic { background: rgba(255,200,69,.22); color: #FFC845; }
+.espace-onglet:not(.actif) .espace-ic { background: #FFF1CF; color: #B97800; }
+
+/* Cartes statistiques : une couleur par carte */
+.stat-card { background: #fff; border: 1px solid #E6EAF2; border-left: 5px solid #0B2D5C; border-radius: 16px; box-shadow: 0 10px 22px -18px rgba(11,45,92,.45); transition: transform .15s, box-shadow .15s; }
+.stat-card:hover { transform: translateY(-2px); box-shadow: 0 16px 28px -18px rgba(11,45,92,.55); }
+.stat-card .stat-icone { background: #E6EDF9; color: #0B2D5C; border-radius: 14px; }
+.stat-card .stat-valeur { color: #0B2D5C; }
+.stat-card.stat-ambre { border-left-color: #FFB82E; background: #FFFAEE; }
+.stat-card.stat-ambre .stat-icone { background: #FFB82E; color: #0B2D5C; }
+.stat-card.stat-danger { border-left-color: #D64545; }
+.stat-card.stat-danger .stat-icone { background: #FBE7E7; color: #D64545; }
+.stat-card.stat-vert { border-left-color: #1E9E4A; }
+.stat-card.stat-vert .stat-icone { background: #E3F5EA; color: #1E9E4A; }
+.stat-card.stat-bleu { border-left-color: #1D6FE5; }
+.stat-card.stat-bleu .stat-icone { background: #E5EFFE; color: #1D6FE5; }
+.stat-card.stat-violet { border-left-color: #6C4DD8; }
+.stat-card.stat-violet .stat-icone { background: #EDE8FC; color: #6C4DD8; }
+.stat-card.stat-teal { border-left-color: #0E9488; }
+.stat-card.stat-teal .stat-icone { background: #DDF4F1; color: #0E9488; }
+
+/* Cartes et graphiques */
+.carte-graph, .card { border-radius: 18px; }
+.carte-graph { border: 1px solid #E6EAF2; box-shadow: 0 12px 26px -20px rgba(11,45,92,.45); }
+.carte-graph h2 { color: #0B2D5C; font-weight: 700; }
+.carte-graph h2 i { color: #B97800; }
+
+/* Bouton principal du tableau de bord : or */
+.espace-actions .btn-primary { background: #FFB82E; border-color: #FFB82E; color: #0B2D5C; font-weight: 700; box-shadow: 0 10px 18px -10px rgba(245,164,0,.7); }
+.espace-actions .btn-primary:hover { background: #FFC845; border-color: #FFC845; color: #0B2D5C; }
+.espace-actions .btn-outline-primary { color: #0B2D5C; border-color: #C9D5E8; font-weight: 600; }
+.espace-actions .btn-outline-primary:hover { background: #0B2D5C; border-color: #0B2D5C; color: #fff; }

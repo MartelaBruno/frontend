@@ -570,12 +570,12 @@ function exigerConnexion(roleRequis) {
     return false;
   }
   const accueil = { admin: '/admin.html', scolarite: '/scolarite.html' }[utilisateur.role] || '/dashboard.html';
-  // Page réservée à un rôle : on renvoie les autres vers leur propre espace.
+  
   if (roleRequis && utilisateur.role !== roleRequis) {
     window.location.href = accueil;
     return false;
   }
-  // Le personnel de la scolarité n'a accès qu'à son espace
+  
   if (!roleRequis && utilisateur.role === 'scolarite') {
     window.location.href = accueil;
     return false;

@@ -131,6 +131,16 @@
         : '<span class="badge bg-danger-subtle text-danger">Déjà emprunté</span>';
     }
 
+    function libelleEtat(etat) {
+      const libelles = { neuf: 'Neuf', bon_etat: 'Bon état', use: 'Usé' };
+      return libelles[etat] || '';
+    }
+
+    function badgeEtat(etat) {
+      const t = libelleEtat(etat);
+      return t ? `<span class="badge bg-secondary-subtle text-secondary">${echapper(t)}</span>` : '';
+    }
+
     function carteLivre(livre) {
       const image = livre.image
         ? `<img src="${echapper(livre.image)}" class="card-img-top" alt="${echapper(livre.titre)}" loading="lazy" decoding="async">`

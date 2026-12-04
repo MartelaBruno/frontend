@@ -25,6 +25,7 @@
     </aside>
 
     <section class="lg-formulaire">
+      <a href="/index.html" class="lg-retour"><i class="bi bi-arrow-left"></i> Retour à l'accueil</a>
 
 
 
@@ -78,12 +79,12 @@
               <div class="col-12"><label class="form-label" for="email">E-mail <span class="req">*</span></label><input type="email" class="form-control" id="email" placeholder="vous@exemple.mg" required></div>
               <div class="col-12"><label class="form-label" for="mot_de_passe">Mot de passe <span class="req">*</span></label>
                 <div class="input-group">
-                  <input type="password" class="form-control" id="mot_de_passe" placeholder="6 caractères minimum" minlength="6" required>
+                  <input type="password" class="form-control" id="mot_de_passe" placeholder="8 caractères minimum" minlength="8" maxlength="72" required>
                   <button class="btn btn-outline-secondary" type="button" id="btnAfficherMdp" tabindex="-1" aria-label="Afficher le mot de passe"><i class="bi bi-eye"></i></button>
                 </div></div>
               <div class="col-12"><label class="form-label" for="confirmation_mot_de_passe">Confirmer le mot de passe <span class="req">*</span></label>
                 <div class="input-group">
-                  <input type="password" class="form-control" id="confirmation_mot_de_passe" placeholder="Confirmer" minlength="6" required>
+                  <input type="password" class="form-control" id="confirmation_mot_de_passe" placeholder="Confirmer" minlength="8" maxlength="72" required>
                   <button class="btn btn-outline-secondary" type="button" id="btnAfficherConfirmation" tabindex="-1" aria-label="Afficher la confirmation"><i class="bi bi-eye"></i></button>
                 </div>
                 <div class="form-text text-danger d-none" id="erreurConfirmation">Les mots de passe ne correspondent pas.</div></div>
